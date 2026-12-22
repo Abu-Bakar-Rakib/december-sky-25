@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>Bou-r jonno 🩷</title>
+    <title>Sanjida Haque Saima</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700&family=Caveat:wght@600&display=swap"
         rel="stylesheet">
     <style>
@@ -584,6 +584,19 @@
         </div>
     </section>
 
+    <section class="s" id="constell">
+        <div class="in">
+            <h2 id="conTitle"></h2>
+            <p id="conSub"></p>
+            <div class="con-box" id="conBox">
+                <svg class="con-svg" id="conSvg" viewBox="0 0 300 260" aria-label="Star constellation"></svg>
+                <div class="con-mono hide" id="conMono">S 💖 J</div>
+            </div>
+            <p class="note" id="conMsg" aria-live="polite"></p>
+            <button data-next class="hide" id="nCon"></button>
+        </div>
+    </section>
+
     <section class="s">
         <div class="in">
             <h2>Bou koto tuku chene Jan-ke?</h2>
@@ -602,6 +615,8 @@
                 <div class="plate"></div>
             </div>
             <b class="pill-count" id="cakeLeft"></b>
+            <div><button type="button" class="mic-btn" id="micBtn"></button></div>
+            <p class="mem-hint" id="micStatus" aria-live="polite"></p>
             <button data-next class="hide" id="n5">Ekta chithi ache 💌</button>
         </div>
     </section>
@@ -642,6 +657,10 @@
                 <button class="no-btn" id="noBtn" type="button"></button>
             </div>
             <p class="note" id="dateMsg" aria-live="polite"></p>
+            <div class="vibe-box hide" id="vibeBox">
+                <p class="vibe-title" id="vibeTitle"></p>
+                <div class="chip-grid" id="vibeGrid"></div>
+            </div>
             <button data-next class="hide" id="nDate"></button>
         </div>
     </section>
@@ -651,8 +670,16 @@
             <h2 id="colTitle"></h2>
             <p id="colSub"></p>
             <div class="heart-collage" id="colGrid"></div>
+            <div class="since-pill hide" id="sinceBox"></div>
+            <div class="promise-box" id="promiseBox">
+                <p class="vibe-title" id="promTitle"></p>
+                <div class="chip-grid" id="promGrid"></div>
+                <small class="sc-pct" id="promStatus"></small>
+            </div>
+            <button type="button" class="wa-btn" id="waBtn"></button>
         </div>
     </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="over hide" id="colModal">
         <div class="in col-pop">
@@ -702,7 +729,37 @@
             certPhoto: "images/photo10.jpg",
             cineSkip: "Tap anywhere to skip ✨",
             cakeLeft: "candle baki 🕯️",
+            cakeMic: "Mic diye phu dao 🌬️",
+            cakeMicListen: "Phu dao Bou, shunchi… 🌬️",
+            cakeMicErr: "Mic off ache — candle tap korei phu dao 🎂",
             envLbl: "Tap kore kholo 💌",
+            whatsapp: "", // optional: put your number like "8801XXXXXXXXX" to open your chat directly
+            since: "",    // optional: put relationship start date like "2024-02-14" for live counter
+            sinceLbl: "Eksathe katanor somoy",
+            constell: {
+                title: "Akashe Tara Juro ✨",
+                sub: "1 theke 8 porjonto tara-gulo tap ba drag kore juro",
+                done: "Tomar nam akasheo lekha ache, Bou ✨",
+                next: "Ebar porikkha 😏"
+            },
+            promise: {
+                title: "Agami Bochor-er Promise 🕰️",
+                list: [
+                    "Aro beshi ghurte jabo ✈️",
+                    "Protidin eksathe cha khabo ☕",
+                    "Jhogra kom, ador beshi 🥺"
+                ],
+                sealed: "2027 Promise Sealed 🔒🩷"
+            },
+            replyBtn: "Jan-ke Reply Pathao 💬",
+            replyCopied: "Reply copy hoyeche! WhatsApp-e paste kore pathao 🩷",
+            replyBase: "Happy Birthday surprise dekhe amar mon bhore geche Jan 🩷",
+            sweetLines: [
+                "Psst… tumi aajke aro beshi shundor lagcho 🩷",
+                "Tomar hashi-tai amar shobcheye boro gift ✨",
+                "Sara jibon emon-i pashe theko Bou 🫶",
+                "Tumi amar favourite manush, always 😘"
+            ],
             reasons: [
                 "Tumi 'kheyecho?' jiggesh korle din-tai bhalo hoye jay 🍚",
                 "Rag koreo tumi amar khobor nite bhulo na 😤🩷",
@@ -761,6 +818,13 @@
                     "Parba na Bou 😂"
                 ],
                 yesMsg: "Ready theko Bou, surprise ekhono baki ache 😘",
+                vibeTitle: "Ki bhabe celebrate korbo? 🥺",
+                vibes: [
+                    "Candlelight Dinner 🕯️",
+                    "Long Drive + Cha ☕",
+                    "Ice Cream + Walk 🍦",
+                    "Tumi ja bolo Jan 🎁"
+                ],
                 next: "Amader golpo 🩷"
             },
             collage: {
@@ -1011,22 +1075,83 @@
         }
 
         /* ===== 6. CAKE ===== */
-        let out = 0;
+        const buzz = p => { try { navigator.vibrate && navigator.vibrate(p) } catch { } };
+        let toastT;
+        function showToast(txt) {
+            const el = $('toast'); if (!el) return;
+            el.textContent = txt; el.classList.add('on');
+            clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200);
+        }
+        function playHbd() {
+            try {
+                ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+                if (ac.state === 'suspended') ac.resume();
+                const wasLoop = !!loop;
+                if (wasLoop) { clearInterval(loop); loop = null; }
+                const seq = [[262, 0], [262, 320], [294, 640], [262, 1060], [349, 1480], [330, 1900], [262, 2500], [262, 2820], [294, 3140], [262, 3560], [392, 3980], [349, 4400]];
+                seq.forEach(([f, ms]) => setTimeout(() => { try { note(f, .1) } catch { } }, ms));
+                if (wasLoop) setTimeout(() => { if (!loop && $('music').textContent === '🎵') { tick(); loop = setInterval(tick, 420); } }, 5000);
+            } catch { }
+        }
+        let out = 0, micStream = null, micRaf = 0;
         $('cakeLeft').textContent = `5 ${CONFIG.cakeLeft}`;
+        $('micBtn').textContent = CONFIG.cakeMic;
+        function stopMic() {
+            if (micRaf) { cancelAnimationFrame(micRaf); micRaf = 0; }
+            if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+            document.querySelectorAll('#candles .c').forEach(x => x.classList.remove('blowing'));
+        }
         for (let i = 0; i < 5; i++) {
             const c = document.createElement('div'); c.className = 'c'; c.innerHTML = '<i></i>';
             c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Candle');
             c.onclick = () => {
                 if (c.classList.contains('out')) return;
-                c.classList.add('out'); out++;
+                c.classList.add('out'); c.classList.remove('blowing'); out++;
+                buzz(30);
                 $('cakeLeft').textContent = out < 5 ? `${5 - out} ${CONFIG.cakeLeft}` : '';
                 if (out === 5) party();
             };
             $('candles').appendChild(c);
         }
+        $('micBtn').onclick = async () => {
+            if (out >= 5) return;
+            if (micStream) { stopMic(); $('micStatus').textContent = ''; return; }
+            if (!navigator.mediaDevices?.getUserMedia) { $('micStatus').textContent = CONFIG.cakeMicErr; return; }
+            try {
+                ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+                if (ac.state === 'suspended') await ac.resume();
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const src = ac.createMediaStreamSource(micStream), an = ac.createAnalyser();
+                an.fftSize = 256; src.connect(an);
+                const data = new Uint8Array(an.frequencyBinCount);
+                $('micStatus').textContent = CONFIG.cakeMicListen;
+                let lastBlow = 0;
+                (function listen() {
+                    if (!micStream || out >= 5) { stopMic(); return; }
+                    an.getByteFrequencyData(data);
+                    let sum = 0; for (let k = 0; k < 28; k++) sum += data[k];
+                    const avg = sum / 28;
+                    const lit = [...document.querySelectorAll('#candles .c:not(.out)')];
+                    lit.forEach(x => x.classList.toggle('blowing', avg > 22));
+                    if (avg > 38 && Date.now() - lastBlow > 360 && lit.length) {
+                        lastBlow = Date.now();
+                        lit[0].click();
+                    }
+                    micRaf = requestAnimationFrame(listen);
+                })();
+            } catch {
+                $('micStatus').textContent = CONFIG.cakeMicErr;
+                stopMic();
+            }
+        };
         function party() {
+            stopMic();
+            $('micBtn').classList.add('hide');
+            $('micStatus').textContent = '';
             $('cakeTitle').textContent = 'Happy Birthday Bou! 🩷🎉';
             $('cakeLeft').textContent = '';
+            buzz([45, 70, 45]);
+            playHbd();
             boom({ particleCount: 250, spread: 160 });
             for (let i = 1; i < 10; i++)setTimeout(() => boom({ particleCount: 60, spread: 360, startVelocity: 28, origin: { x: Math.random(), y: Math.random() * .5 } }), i * 450);
             for (let i = 0; i < 14; i++) {
@@ -1055,13 +1180,15 @@
         });
 
         /* ===== 8. SECRET ENDING ===== */
-        let rain;
+        let rain, hbBuzz;
         $('love').textContent = CONFIG.love;
         $('secret').onclick = () => {
-            $('end').classList.add('on'); clearInterval(rain);
+            $('end').classList.add('on'); clearInterval(rain); clearInterval(hbBuzz);
+            buzz([45, 70, 45]);
+            hbBuzz = setInterval(() => { if (!document.hidden) buzz([35, 65, 35]) }, 1200);
             rain = setInterval(() => { if (!document.hidden) particle(Math.random() * innerWidth, -30, (Math.random() - .5) * 80, innerHeight + 60, 3500) }, 180);
         };
-        $('end').onclick = () => { $('end').classList.remove('on'); clearInterval(rain) };
+        $('end').onclick = () => { $('end').classList.remove('on'); clearInterval(rain); clearInterval(hbBuzz) };
 
         /* ===== MUSIC: soft generated piano loop ===== */
         let ac, loop, beat = 0;
@@ -2103,6 +2230,181 @@
             font-size: .88rem;
             opacity: .7
         }
+
+        /* ===== UNIQUE ADDITIONS ===== */
+        .con-box {
+            position: relative;
+            width: min(310px, 84vw);
+            aspect-ratio: 300 / 260;
+            margin: 12px auto 6px;
+            border-radius: 18px;
+            border: 1px solid #ffd47944;
+            background: radial-gradient(circle at 50% 45%, #281458aa, #12092add);
+            box-shadow: 0 12px 32px #090418aa, inset 0 0 26px #ff6fae1c;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden
+        }
+
+        .con-svg {
+            width: 100%;
+            height: 100%;
+            display: block
+        }
+
+        .con-line {
+            stroke: url(#conGrad);
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 6px #ff6fae)
+        }
+
+        .con-star {
+            cursor: pointer;
+            transition: transform .2s ease
+        }
+
+        .con-mono {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 16px #ff6fae;
+            pointer-events: none;
+            animation: pop .6s
+        }
+
+        .c.blowing i {
+            transform-origin: bottom center;
+            animation: blow .12s infinite alternate
+        }
+
+        @keyframes blow {
+            from {
+                transform: rotate(-22deg) scale(.9, 1.15)
+            }
+
+            to {
+                transform: rotate(18deg) scale(.75, .95)
+            }
+        }
+
+        .mic-btn {
+            background: #ffffff1a;
+            border: 1.5px solid #ffd47988;
+            font-size: .95rem;
+            padding: 10px 20px;
+            min-height: 42px;
+            margin-top: 12px;
+            animation: none
+        }
+
+        .vibe-box,
+        .promise-box {
+            margin-top: 14px;
+            padding: 14px 12px;
+            border-radius: 16px;
+            background: #1c0f3ebb;
+            border: 1px solid #ffd47933
+        }
+
+        .vibe-title {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 8px
+        }
+
+        .chip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .chip {
+            background: #ffffff14;
+            border: 1.5px solid #ffffff2e;
+            color: var(--cream);
+            font-size: .88rem;
+            line-height: 1.25;
+            padding: 9px 8px;
+            min-height: 42px;
+            margin: 0;
+            border-radius: 14px;
+            animation: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease
+        }
+
+        .chip.on {
+            background: linear-gradient(120deg, #ff6fae55, #b566ff55);
+            border-color: var(--gold);
+            box-shadow: 0 0 14px #ff6fae55;
+            transform: scale(1.03)
+        }
+
+        .promise-box .chip:last-child:nth-child(odd) {
+            grid-column: 1 / -1
+        }
+
+        .date-arena.done {
+            min-height: 0;
+            padding: 4px 12px
+        }
+
+        .since-pill {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: #ffd4791c;
+            border: 1px solid #ffd47955;
+            color: var(--gold);
+            font-size: .9rem
+        }
+
+        .wa-btn {
+            margin-top: 14px;
+            background: linear-gradient(120deg, #22c55e, #16a34a);
+            box-shadow: 0 0 22px #22c55e55
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(54px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 16px);
+            z-index: 12;
+            max-width: min(340px, 90vw);
+            padding: 10px 18px;
+            border-radius: 24px;
+            background: #1e0f42ee;
+            border: 1.5px solid var(--gold);
+            color: var(--cream);
+            font-size: .95rem;
+            box-shadow: 0 8px 28px #070312cc;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s ease, transform .3s ease
+        }
+
+        .toast.on {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .wish-star {
+            position: fixed;
+            z-index: 7;
+            font-size: 1.5rem;
+            cursor: pointer;
+            filter: drop-shadow(0 0 10px #ffd479);
+            user-select: none;
+            -webkit-user-select: none
+        }
     </style>
     <script>
         /* ===== 1B. COUNTDOWN GATE ===== */
@@ -2174,6 +2476,7 @@
                         const r = btn.getBoundingClientRect();
                         burst(r.left + r.width / 2, r.top + r.height / 2, 26);
                         boom({ particleCount: 120, spread: 100 });
+                        buzz([45, 70, 45]);
                         $('holdMsg').textContent = CONFIG.hold.done;
                         $('holdMsg').classList.add('pop');
                         $('nHold').classList.remove('hide');
@@ -2283,14 +2586,111 @@
             cv.addEventListener('pointercancel', () => { scratching = false; lastPt = null });
         })();
 
-        /* ===== 9. DATE INVITATION ===== */
+        /* ===== 4B. CONSTELLATION CONNECT ===== */
         (() => {
-            const arena = $('dateArena'), yes = $('yesBtn'), no = $('noBtn');
+            const svg = $('conSvg'), box = $('conBox'), pts = [
+                [150, 74], [98, 42], [44, 88], [76, 162],
+                [150, 224], [224, 162], [256, 88], [202, 42]
+            ];
+            $('conTitle').textContent = CONFIG.constell.title;
+            $('conSub').textContent = CONFIG.constell.sub;
+            $('nCon').textContent = CONFIG.constell.next;
+            let nextIdx = 0, done = false, dragging = false;
+            const ns = 'http://www.w3.org/2000/svg';
+            const defs = document.createElementNS(ns, 'defs');
+            defs.innerHTML = `<linearGradient id="conGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd479"/><stop offset="100%" stop-color="#ff6fae"/></linearGradient>`;
+            svg.appendChild(defs);
+            const linesG = document.createElementNS(ns, 'g'), starsG = document.createElementNS(ns, 'g');
+            svg.append(linesG, starsG);
+            const nodes = pts.map(([x, y], i) => {
+                const g = document.createElementNS(ns, 'g'); g.setAttribute('class', 'con-star');
+                const halo = document.createElementNS(ns, 'circle');
+                halo.setAttribute('cx', x); halo.setAttribute('cy', y); halo.setAttribute('r', '16');
+                halo.setAttribute('fill', '#ffd47922'); halo.setAttribute('stroke', '#ffd47988'); halo.setAttribute('stroke-width', '1.5');
+                const dot = document.createElementNS(ns, 'circle');
+                dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '6.5');
+                dot.setAttribute('fill', '#ffffffaa');
+                const lbl = document.createElementNS(ns, 'text');
+                lbl.setAttribute('x', x); lbl.setAttribute('y', y - 13); lbl.setAttribute('text-anchor', 'middle');
+                lbl.setAttribute('fill', '#ffd479cc'); lbl.setAttribute('font-size', '11'); lbl.setAttribute('font-weight', '700');
+                lbl.textContent = i + 1;
+                g.append(halo, dot, lbl);
+                starsG.appendChild(g);
+                return { x, y, halo, dot, g };
+            });
+            function updateHalo() {
+                nodes.forEach((n, i) => {
+                    const active = !done && i === nextIdx;
+                    n.halo.setAttribute('opacity', active ? '1' : i < nextIdx ? '.4' : '.15');
+                    n.halo.setAttribute('r', active ? '18' : '12');
+                    n.dot.setAttribute('fill', i < nextIdx ? '#ffd479' : active ? '#ff6fae' : '#ffffffaa');
+                });
+            }
+            function addLine(a, b) {
+                const l = document.createElementNS(ns, 'line');
+                l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+                l.setAttribute('class', 'con-line');
+                linesG.appendChild(l);
+            }
+            function connectNext(clientX, clientY) {
+                if (done) return;
+                if (nextIdx > 0) addLine(nodes[nextIdx - 1], nodes[nextIdx]);
+                const r = svg.getBoundingClientRect();
+                const sx = clientX ?? (r.left + nodes[nextIdx].x / 300 * r.width);
+                const sy = clientY ?? (r.top + nodes[nextIdx].y / 260 * r.height);
+                spark(sx, sy, rnd(-1.5, 1.5), rnd(-1.5, 1.5), '#ffd479', .9);
+                buzz(20);
+                nextIdx++;
+                if (nextIdx >= nodes.length) {
+                    done = true;
+                    addLine(nodes[nodes.length - 1], nodes[0]);
+                    $('conMono').classList.remove('hide');
+                    $('conMsg').textContent = CONFIG.constell.done;
+                    $('conMsg').classList.add('pop');
+                    $('nCon').classList.remove('hide');
+                    $('nCon').classList.add('pop');
+                    boom({ particleCount: 100, spread: 90 });
+                    buzz([45, 70, 45]);
+                    for (let k = 0; k < 3; k++) setTimeout(rocket, k * 320);
+                }
+                updateHalo();
+            }
+            function checkPt(e) {
+                if (done) return;
+                const r = svg.getBoundingClientRect();
+                const px = (e.clientX - r.left) * (300 / r.width), py = (e.clientY - r.top) * (260 / r.height);
+                const t = nodes[nextIdx];
+                if (Math.hypot(px - t.x, py - t.y) < 30) connectNext(e.clientX, e.clientY);
+            }
+            nodes.forEach((n, i) => { n.g.onclick = e => { if (!done && i === nextIdx) connectNext(e.clientX, e.clientY) } });
+            box.addEventListener('pointerdown', e => { if (!done) { dragging = true; checkPt(e) } });
+            box.addEventListener('pointermove', e => { if (dragging && !done) checkPt(e) });
+            addEventListener('pointerup', () => dragging = false);
+            updateHalo();
+        })();
+
+        /* ===== 9. DATE INVITATION + VIBE PICKER ===== */
+        let chosenVibe = '', chosenPromise = '';
+        (() => {
+            const arena = $('dateArena'), yes = $('yesBtn'), no = $('noBtn'), vibes = $('vibeGrid');
             $('dateQ').textContent = CONFIG.date.q;
             $('dateSub').textContent = CONFIG.date.sub;
             yes.textContent = CONFIG.date.yes;
             no.textContent = CONFIG.date.no;
+            $('vibeTitle').textContent = CONFIG.date.vibeTitle;
             $('nDate').textContent = CONFIG.date.next;
+            CONFIG.date.vibes.forEach(v => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'chip'; b.textContent = v;
+                b.onclick = () => {
+                    [...vibes.children].forEach(c => c.classList.remove('on'));
+                    b.classList.add('on');
+                    chosenVibe = v;
+                    buzz(25);
+                    boom({ particleCount: 35, spread: 60 });
+                };
+                vibes.appendChild(b);
+            });
             let tries = 0, accepted = false, lastDodge = 0;
             function dodge(e) {
                 if (accepted) return;
@@ -2329,23 +2729,29 @@
             yes.onclick = () => {
                 if (accepted) return;
                 accepted = true;
+                arena.classList.add('done');
                 no.classList.add('hide');
                 yes.disabled = true;
                 $('dateMsg').textContent = CONFIG.date.yesMsg;
                 $('dateMsg').classList.add('pop');
+                $('vibeBox').classList.remove('hide');
+                $('vibeBox').classList.add('pop');
                 $('nDate').classList.remove('hide');
                 $('nDate').classList.add('pop');
+                buzz([45, 70, 45]);
                 boom({ particleCount: 180, spread: 130 });
                 for (let i = 0; i < 14; i++) setTimeout(rocket, i * 380);
                 for (let i = 1; i < 7; i++) setTimeout(() => boom({ particleCount: 70, spread: 360, origin: { x: Math.random(), y: Math.random() * .5 } }), i * 450);
             };
         })();
 
-        /* ===== 10. HEART COLLAGE ===== */
+        /* ===== 10. HEART COLLAGE + PROMISE + WHATSAPP REPLY + SHAKE ===== */
         (() => {
             const grid = $('colGrid'), modal = $('colModal'), list = CONFIG.memories.slice(0, 10);
             $('colTitle').textContent = CONFIG.collage.title;
             $('colSub').textContent = CONFIG.collage.sub;
+            $('promTitle').textContent = CONFIG.promise.title;
+            $('waBtn').textContent = CONFIG.replyBtn;
             grid.innerHTML = `<svg class="col-aura" viewBox="0 0 200 180" aria-hidden="true"><path d="M100 166 C94 160 16 112 16 58 C16 28 39 10 64 10 C82 10 94 20 100 32 C106 20 118 10 136 10 C161 10 184 28 184 58 C184 112 106 160 100 166 Z" fill="#ff6fae18" stroke="#ffd47966" stroke-width="2.5" stroke-dasharray="6 5"/></svg>`;
             const pts = [
                 [29, 17, -7], [71, 17, 6],
@@ -2380,6 +2786,74 @@
             $('colPrev').onclick = e => { e.stopPropagation(); openModal(cur - 1) };
             $('colNext').onclick = e => { e.stopPropagation(); openModal(cur + 1) };
             modal.onclick = () => modal.classList.add('hide');
+
+            if (CONFIG.since) {
+                const startMs = Date.parse(CONFIG.since);
+                if (!isNaN(startMs)) {
+                    const sb = $('sinceBox'); sb.classList.remove('hide');
+                    const updSince = () => {
+                        const mins = Math.max(0, Math.floor((Date.now() - startMs) / 60000));
+                        const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
+                        sb.textContent = `${CONFIG.sinceLbl}: ${d} din ${h} ghonta 🩷`;
+                    };
+                    updSince(); setInterval(updSince, 60000);
+                }
+            }
+
+            CONFIG.promise.list.forEach(p => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'chip'; b.textContent = p;
+                b.onclick = () => {
+                    [...$('promGrid').children].forEach(c => c.classList.remove('on'));
+                    b.classList.add('on');
+                    chosenPromise = p;
+                    $('promStatus').textContent = CONFIG.promise.sealed;
+                    buzz([35, 50, 35]);
+                    boom({ particleCount: 45, spread: 70 });
+                };
+                $('promGrid').appendChild(b);
+            });
+
+            $('waBtn').onclick = () => {
+                const parts = [CONFIG.replyBase];
+                if (chosenVibe) parts.push(`Date vibe: ${chosenVibe}`);
+                if (chosenPromise) parts.push(`2027 Promise: ${chosenPromise}`);
+                const msg = parts.join('\n');
+                const digits = (CONFIG.whatsapp || '').replace(/\D/g, '');
+                const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+                window.open(url, '_blank', 'noopener');
+                if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(msg).then(() => showToast(CONFIG.replyCopied)).catch(() => { });
+                } else {
+                    showToast(CONFIG.replyCopied);
+                }
+            };
+
+            let sweetIdx = 0, lastShake = 0;
+            function popSweet(x, y) {
+                if (!CONFIG.sweetLines?.length) return;
+                showToast(CONFIG.sweetLines[sweetIdx++ % CONFIG.sweetLines.length]);
+                burst(x ?? innerWidth / 2, y ?? innerHeight * .7, 10);
+                buzz(25);
+            }
+            addEventListener('devicemotion', e => {
+                const a = e.accelerationIncludingGravity; if (!a) return;
+                const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+                if (mag > 26 && Date.now() - lastShake > 4500 && !document.body.classList.contains('wait')) {
+                    lastShake = Date.now(); popSweet();
+                }
+            });
+            setInterval(() => {
+                if (document.hidden || document.body.classList.contains('wait') || Math.random() > .45) return;
+                const s = document.createElement('span');
+                s.className = 'wish-star'; s.textContent = '💫';
+                const top = rnd(70, innerHeight * .45);
+                s.style.cssText = `left:-40px;top:${top}px`;
+                document.body.appendChild(s);
+                const anim = s.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${innerWidth + 80}px)` }], { duration: 9500, easing: 'linear' });
+                s.onclick = e => { e.stopPropagation(); popSweet(e.clientX, e.clientY); s.remove(); };
+                anim.onfinish = () => s.remove();
+            }, 14000);
         })();
     </script>
 </body>
