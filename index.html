@@ -647,6 +647,20 @@
         </div>
     </section>
 
+    <section class="s" id="bouquet">
+        <div class="in">
+            <h2 id="bqTitle"></h2>
+            <p id="bqSub"></p>
+            <div class="bq-wrap" id="bqWrap">
+                <svg class="bq-svg" id="bqSvg" viewBox="0 0 320 340" aria-label="Flower bouquet"></svg>
+            </div>
+            <b class="pill-count" id="bqCount"></b>
+            <p class="note" id="bqNote" aria-live="polite"></p>
+            <button type="button" class="mic-btn" id="bqAll"></button>
+            <button data-next class="hide" id="nBouquet"></button>
+        </div>
+    </section>
+
     <section class="s" id="date">
         <div class="in">
             <div class="big">🌹</div>
@@ -803,7 +817,23 @@
                 sub: "Angul diye ghoshe dekho ✨",
                 cover: "Scratch koro 🎁",
                 prize: "Tomar birthday treat amar pokkho theke 🍔 Tumi shudhu shundor hoye esho 🩷",
-                next: "Ekta last proshno 🥺"
+                next: "Tomar jonno phul ache 💐"
+            },
+            bouquet: {
+                title: "Tomar jonno phuler tora 💐",
+                sub: "Protita phul-e tap kore phutao ✨",
+                allBtn: "Sob phul phutao 🌸",
+                done: "Tomar jonno amar hater ei choto phuler tora, Bou 💐🩷",
+                next: "Ebar ekta kotha jiggesh kori? 🥺",
+                flowers: [
+                    { type: "rose", label: "Golap 🌹", note: "Golap 🌹: Ei lal golap-er moto-i amar bhalobasha tomar jonno" },
+                    { type: "tulip", label: "Tulip 🌷", note: "Tulip 🌷: Tumi pashe thakle shob din-i boshonto mone hoy" },
+                    { type: "sakura", label: "Sakura 🌸", note: "Sakura 🌸: Tomar mishti hashi amar mon-ke ekdom shanto kore dey" },
+                    { type: "peony", label: "Center Phul 💐", note: "Center Phul 💐: Amar puro prithibi-r shobcheye sundor phul tumi-i 🩷" },
+                    { type: "sakura", label: "Choto Phul ✨", note: "Choto Phul ✨: Tomar choto choto abdar amar shobcheye priyo" },
+                    { type: "tulip", label: "Golden Tulip 💛", note: "Golden Tulip 💛: Tumi amar andhokar diner shobcheye boro alo" },
+                    { type: "rose", label: "Pink Rose 🩷", note: "Pink Rose 🩷: Sara jibon emon-i amar hoye theko, Bou 🩷" }
+                ]
             },
             date: {
                 q: "Birthday date-e amar sathe jaba? 🥺",
@@ -2405,6 +2435,65 @@
             user-select: none;
             -webkit-user-select: none
         }
+
+        /* ===== FLOWER BOUQUET ===== */
+        .bq-wrap {
+            position: relative;
+            width: min(290px, 78vw, calc(44dvh * 0.94));
+            aspect-ratio: 320 / 340;
+            margin: 8px auto 4px;
+            user-select: none;
+            -webkit-user-select: none
+        }
+
+        .bq-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 12px 26px #120b2eaa);
+            transition: filter .6s ease
+        }
+
+        .bq-svg.done {
+            filter: drop-shadow(0 0 26px #ff6fae88)
+        }
+
+        .bq-flower {
+            cursor: pointer;
+            outline: none
+        }
+
+        .bq-head {
+            transform-box: fill-box;
+            transform-origin: center;
+            transform: scale(.38) rotate(-14deg);
+            filter: brightness(.78);
+            transition: transform .65s cubic-bezier(.22, 1.38, .36, 1), filter .4s ease
+        }
+
+        .bq-flower.bloomed .bq-head {
+            transform: scale(1) rotate(0deg);
+            filter: drop-shadow(0 2px 8px #ff6fae55)
+        }
+
+        .bq-halo {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: bqPulse 1.8s ease-in-out infinite;
+            transition: opacity .35s ease
+        }
+
+        .bq-flower.bloomed .bq-halo {
+            opacity: 0;
+            animation: none
+        }
+
+        @keyframes bqPulse {
+            50% {
+                transform: scale(1.22);
+                opacity: .35
+            }
+        }
     </style>
     <script>
         /* ===== 1B. COUNTDOWN GATE ===== */
@@ -2667,6 +2756,166 @@
             box.addEventListener('pointermove', e => { if (dragging && !done) checkPt(e) });
             addEventListener('pointerup', () => dragging = false);
             updateHalo();
+        })();
+
+        /* ===== 8B. FLOWER BOUQUET ===== */
+        (() => {
+            const svg = $('bqSvg'), list = CONFIG.bouquet.flowers;
+            $('bqTitle').textContent = CONFIG.bouquet.title;
+            $('bqSub').textContent = CONFIG.bouquet.sub;
+            $('bqAll').textContent = CONFIG.bouquet.allBtn;
+            $('nBouquet').textContent = CONFIG.bouquet.next;
+            $('bqCount').textContent = `0/${list.length}`;
+            const ns = 'http://www.w3.org/2000/svg';
+            const mk = (tag, attrs = {}) => {
+                const el = document.createElementNS(ns, tag);
+                Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+                return el;
+            };
+            const defs = mk('defs');
+            defs.innerHTML = `
+                <linearGradient id="bqWrapBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5c2159"/><stop offset="100%" stop-color="#290f3d"/></linearGradient>
+                <linearGradient id="bqWrapFrontL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4ec"/><stop offset="55%" stop-color="#f5c6da"/><stop offset="100%" stop-color="#b95d90"/></linearGradient>
+                <linearGradient id="bqWrapFrontR" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8f2"/><stop offset="55%" stop-color="#ffd9e8"/><stop offset="100%" stop-color="#c96ea0"/></linearGradient>
+                <linearGradient id="bqLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#48c793"/><stop offset="100%" stop-color="#19634c"/></linearGradient>
+                <linearGradient id="bqRib" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8ec0"/><stop offset="50%" stop-color="#ff4f9a"/><stop offset="100%" stop-color="#ffd479"/></linearGradient>
+                <radialGradient id="bqRose"><stop offset="0%" stop-color="#ffd479"/><stop offset="28%" stop-color="#ff4f9a"/><stop offset="100%" stop-color="#b81d62"/></radialGradient>
+                <radialGradient id="bqRose2"><stop offset="0%" stop-color="#fff0f6"/><stop offset="35%" stop-color="#ff7ab8"/><stop offset="100%" stop-color="#d8337d"/></radialGradient>
+                <linearGradient id="bqTulip" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd479"/><stop offset="100%" stop-color="#ff6b8b"/></linearGradient>
+                <radialGradient id="bqPeony"><stop offset="0%" stop-color="#ff9ac4"/><stop offset="55%" stop-color="#ffd479"/><stop offset="100%" stop-color="#ff7a59"/></radialGradient>
+            `;
+            svg.appendChild(defs);
+
+            // Back cone & cream tissue folds
+            svg.appendChild(mk('path', { d: 'M62 152 Q160 112 258 152 L176 322 Q160 332 144 322 Z', fill: 'url(#bqWrapBack)', stroke: '#ffd47966', 'stroke-width': '2' }));
+            svg.appendChild(mk('path', { d: 'M72 150 Q114 118 160 132 Q206 118 248 150 L215 202 L105 202 Z', fill: '#fff6ee26', stroke: '#fff6ee44', 'stroke-width': '1.5' }));
+
+            // Stems & foliage leaves
+            const foliage = mk('g');
+            [[102, 132], [126, 92], [86, 174], [160, 122], [234, 174], [194, 92], [218, 132]].forEach(([fx, fy]) => {
+                foliage.appendChild(mk('path', { d: `M${fx} ${fy} Q${(fx + 160) / 2} ${(fy + 245) / 2} 160 255`, stroke: '#2c8c68', 'stroke-width': '4.5', fill: 'none', 'stroke-linecap': 'round' }));
+            });
+            [
+                [74, 130, -48, 1], [246, 130, 48, 1], [58, 178, -68, .92], [262, 178, 68, .92],
+                [108, 72, -26, .85], [212, 72, 26, .85], [160, 62, 0, .9]
+            ].forEach(([lx, ly, rot, sc]) => {
+                const lg = mk('g', { transform: `translate(${lx},${ly}) rotate(${rot}) scale(${sc})` });
+                lg.appendChild(mk('path', { d: 'M0 0 C-14 -16 -14 -40 0 -54 C14 -40 14 -16 0 0 Z', fill: 'url(#bqLeaf)' }));
+                lg.appendChild(mk('path', { d: 'M0 -4 L0 -46', stroke: '#b8f5dc55', 'stroke-width': '1.5' }));
+                foliage.appendChild(lg);
+            });
+            [[72, 108], [156, 76], [248, 108], [116, 162], [204, 162], [160, 174]].forEach(([dx, dy]) => {
+                foliage.appendChild(mk('circle', { cx: dx, cy: dy, r: '3.2', fill: '#ffd479cc' }));
+                foliage.appendChild(mk('circle', { cx: dx + 7, cy: dy - 6, r: '2', fill: '#fff6eecc' }));
+            });
+            svg.appendChild(foliage);
+
+            // 7 interactive flowers
+            const spots = [
+                [102, 132, 0], [126, 92, -12], [86, 174, -18],
+                [160, 122, 0],
+                [234, 174, 18], [194, 92, 12], [218, 132, 0]
+            ];
+            function drawHead(type, idx) {
+                const h = mk('g', { class: 'bq-head' });
+                if (type === 'rose') {
+                    const fill = idx === 0 ? 'url(#bqRose)' : 'url(#bqRose2)';
+                    for (let a = 0; a < 360; a += 60) {
+                        h.appendChild(mk('ellipse', { cx: '0', cy: '-14', rx: '16', ry: '13', fill, transform: `rotate(${a})`, stroke: '#fff6ee44', 'stroke-width': '1' }));
+                    }
+                    h.appendChild(mk('circle', { cx: '0', cy: '0', r: '14', fill, stroke: '#ffd47988', 'stroke-width': '1.4' }));
+                    h.appendChild(mk('path', { d: 'M-6 -2 C-6 -8 6 -8 6 0 C6 7 -8 7 -8 -2', fill: 'none', stroke: '#fff6eeaa', 'stroke-width': '1.8', 'stroke-linecap': 'round' }));
+                } else if (type === 'tulip') {
+                    h.appendChild(mk('path', { d: 'M-18 -8 C-20 -26 -6 -32 0 -16 C6 -32 20 -26 18 -8 C16 10 -16 10 -18 -8 Z', fill: 'url(#bqTulip)', stroke: '#fff6ee55', 'stroke-width': '1.2' }));
+                    h.appendChild(mk('path', { d: 'M-10 -6 C-8 -24 8 -24 10 -6 C8 8 -8 8 -10 -6 Z', fill: '#ffd47999' }));
+                } else if (type === 'sakura') {
+                    for (let a = 0; a < 360; a += 72) {
+                        h.appendChild(mk('path', { d: 'M0 0 C-10 -10 -10 -24 0 -27 C10 -24 10 -10 0 0 Z', fill: idx === 2 ? '#ffb6d9' : '#e5b8ff', transform: `rotate(${a})`, stroke: '#fff6ee66', 'stroke-width': '1' }));
+                    }
+                    h.appendChild(mk('circle', { cx: '0', cy: '0', r: '6', fill: '#ffd479' }));
+                } else {
+                    for (let a = 0; a < 360; a += 36) {
+                        h.appendChild(mk('ellipse', { cx: '0', cy: '-18', rx: '9', ry: '17', fill: 'url(#bqPeony)', transform: `rotate(${a})`, stroke: '#fff6ee55', 'stroke-width': '1' }));
+                    }
+                    h.appendChild(mk('circle', { cx: '0', cy: '0', r: '14', fill: '#ff4f9a', stroke: '#ffd479', 'stroke-width': '2.5' }));
+                    h.appendChild(mk('circle', { cx: '0', cy: '0', r: '5', fill: '#ffd479' }));
+                }
+                return h;
+            }
+
+            const flowersG = mk('g');
+            let bloomed = 0;
+            const flowerEls = list.map((f, i) => {
+                const [x, y, tilt] = spots[i];
+                const g = mk('g', {
+                    class: 'bq-flower',
+                    transform: `translate(${x},${y}) rotate(${tilt})`,
+                    tabindex: '0',
+                    role: 'button',
+                    'aria-label': f.label
+                });
+                g.appendChild(mk('circle', { class: 'bq-halo', cx: '0', cy: '0', r: '22', fill: '#ffd4791c', stroke: '#ffd47999', 'stroke-width': '1.6' }));
+                g.appendChild(drawHead(f.type, i));
+                const bloom = () => {
+                    const firstTime = !g.classList.contains('bloomed');
+                    if (firstTime) {
+                        g.classList.add('bloomed');
+                        bloomed++;
+                        $('bqCount').textContent = `${bloomed}/${list.length}`;
+                    }
+                    const r = g.getBoundingClientRect();
+                    burst(r.left + r.width / 2, r.top + r.height / 2, firstTime ? 10 : 5);
+                    buzz(22);
+                    $('bqNote').textContent = f.note;
+                    $('bqNote').classList.remove('pop'); void $('bqNote').offsetWidth; $('bqNote').classList.add('pop');
+                    if (firstTime && bloomed === list.length) {
+                        svg.classList.add('done');
+                        $('bqAll').classList.add('hide');
+                        setTimeout(() => {
+                            $('bqNote').textContent = CONFIG.bouquet.done;
+                            $('bqNote').classList.remove('pop'); void $('bqNote').offsetWidth; $('bqNote').classList.add('pop');
+                            $('nBouquet').classList.remove('hide');
+                            $('nBouquet').classList.add('pop');
+                            boom({ particleCount: 100, spread: 90 });
+                            buzz([45, 70, 45]);
+                            for (let k = 0; k < 16; k++) {
+                                const pt = document.createElement('span');
+                                pt.className = 'fx';
+                                pt.textContent = ['🌸', '🌹', '🩷', '🌺'][k % 4];
+                                pt.style.cssText = `left:${Math.random() * 90}vw;top:-30px;font-size:${1.2 + Math.random() * 1.1}rem`;
+                                document.body.appendChild(pt);
+                                pt.animate([
+                                    { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+                                    { transform: `translate(${(Math.random() - .5) * 140}px,110vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                                ], { duration: 3400 + Math.random() * 2200, delay: k * 140, easing: 'ease-in' }).onfinish = () => pt.remove();
+                            }
+                        }, 650);
+                    }
+                };
+                g.onclick = bloom;
+                g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bloom() } };
+                flowersG.appendChild(g);
+                return { g, bloom };
+            });
+
+            // Front silk wrapping folds + satin ribbon bow (in front of stems, behind flower tops)
+            const wrapFront = mk('g');
+            wrapFront.appendChild(mk('path', { d: 'M64 164 Q112 204 160 228 L160 326 Q146 328 140 318 Z', fill: 'url(#bqWrapFrontL)', stroke: '#ffd47988', 'stroke-width': '1.6' }));
+            wrapFront.appendChild(mk('path', { d: 'M256 164 Q208 204 160 228 L160 326 Q174 328 180 318 Z', fill: 'url(#bqWrapFrontR)', stroke: '#ffd47988', 'stroke-width': '1.6' }));
+            wrapFront.appendChild(mk('path', { d: 'M133 238 Q160 248 187 238 L184 252 Q160 262 136 252 Z', fill: 'url(#bqRib)' }));
+            wrapFront.appendChild(mk('path', { d: 'M156 244 C126 220 112 250 144 256 Z', fill: 'url(#bqRib)', stroke: '#ffd479aa', 'stroke-width': '1.2' }));
+            wrapFront.appendChild(mk('path', { d: 'M164 244 C194 220 208 250 176 256 Z', fill: 'url(#bqRib)', stroke: '#ffd479aa', 'stroke-width': '1.2' }));
+            wrapFront.appendChild(mk('path', { d: 'M155 250 Q142 284 128 308 L142 302 L159 254 Z', fill: 'url(#bqRib)' }));
+            wrapFront.appendChild(mk('path', { d: 'M165 250 Q178 284 192 308 L178 302 L161 254 Z', fill: 'url(#bqRib)' }));
+            wrapFront.appendChild(mk('circle', { cx: '160', cy: '247', r: '8', fill: '#ffd479', stroke: '#fff6ee', 'stroke-width': '1.5' }));
+
+            // Order: foliage -> wrapFront -> flowers (blooming over top edge!)
+            svg.append(wrapFront, flowersG);
+
+            $('bqAll').onclick = () => {
+                const left = flowerEls.filter(x => !x.g.classList.contains('bloomed'));
+                left.forEach((x, idx) => setTimeout(() => x.bloom(), idx * 140));
+            };
         })();
 
         /* ===== 9. DATE INVITATION + VIBE PICKER ===== */
