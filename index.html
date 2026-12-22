@@ -517,6 +517,7 @@
 
     <section class="s" id="open">
         <div class="in">
+            <canvas class="heart3d" id="heart3dOpen" aria-label="Interactive 3D Crystal Heart"></canvas>
             <h1 id="name"></h1>
             <h2 id="wish" style="min-height:3em;margin-top:12px"></h2>
             <p>Je kono jaygay tap koro ✨</p><button data-next>Tomar surprise shuru koro ✨</button>
@@ -625,7 +626,7 @@
         <div class="in">
             <h2>Tomar jonno 💌</h2>
             <div class="env env-card" id="env" role="button" tabindex="0" aria-label="Open letter"><span
-                    class="env-flap"></span><span class="env-seal">🩷</span><span class="env-lbl" id="envLbl"></span>
+                    class="env-flap"></span><span class="env-mini">💌</span><span class="env-seal">🩷</span><span class="env-lbl" id="envLbl"></span>
             </div>
             <div id="after" class="hide">
                 <div class="letter" id="letter"></div>
@@ -709,7 +710,7 @@
 
     <section class="s" id="end">
         <div class="in">
-            <div class="big">🩷</div>
+            <canvas class="heart3d heart3d-big" id="heart3dEnd" aria-label="Interactive 3D Crystal Heart"></canvas>
             <h2 id="love"></h2>
             <p>(bondho korte tap koro)</p>
         </div>
@@ -1042,7 +1043,7 @@
         function ask() {
             const box = $('quiz'), item = CONFIG.quiz[q];
             if (!item) {
-                box.innerHTML = `<div class="cert pop"><span class="cert-c tl"></span><span class="cert-c tr"></span><span class="cert-c bl"></span><span class="cert-c br"></span><div class="cert-badge">25 DEC 2026</div>🏆<img class="cert-pic" id="certPic" alt="${CONFIG.fullName}"><b>Certified Best Girlfriend</b><hr class="cert-div"><h1 style="font-size:2rem">${CONFIG.fullName}</h1><p>Certified by Jan 🩷<br>25 December · Validity: sara jibon</p></div><button id="save">Certificate save koro</button><br><button id="toCake">Cake time 🎂</button>`;
+                box.innerHTML = `<div class="cert pop"><span class="cert-c tl"></span><span class="cert-c tr"></span><span class="cert-c bl"></span><span class="cert-c br"></span><div class="cert-badge">25 DEC 2026</div>🏆<div class="cert-pic-wrap"><span class="cert-orbit"><i></i><i></i><i></i></span><img class="cert-pic" id="certPic" alt="${CONFIG.fullName}"></div><b>Certified Best Girlfriend</b><hr class="cert-div"><h1 style="font-size:2rem">${CONFIG.fullName}</h1><p>Certified by Jan 🩷<br>25 December · Validity: sara jibon</p></div><button id="save">Certificate save koro</button><br><button id="toCake">Cake time 🎂</button>`;
                 loadImg($('certPic'), CONFIG.certPhoto, () => $('certPic').classList.add('hide'));
                 $('save').onclick = saveCert; $('toCake').onclick = () => show(step + 1); boom(); return;
             }
@@ -1188,7 +1189,7 @@
                 const b = document.createElement('span'); b.className = 'fx'; b.textContent = '🎈';
                 b.style.cssText = `left:${Math.random() * 85}vw;top:100vh;font-size:${2 + Math.random() * 2}rem;filter:hue-rotate(${Math.random() * 360}deg)`;
                 document.body.appendChild(b);
-                b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-125vh)' }], { duration: 4500 + Math.random() * 3000, delay: i * 180, fill: 'forwards' }).onfinish = () => b.remove();
+                b.animate([{ transform: 'translateY(0) rotateY(0deg)' }, { transform: `translateY(-125vh) rotateY(${(i % 2 ? 1 : -1) * 260}deg)` }], { duration: 4500 + Math.random() * 3000, delay: i * 180, fill: 'forwards' }).onfinish = () => b.remove();
             }
             $('n5').classList.remove('hide');
         }
@@ -1197,10 +1198,18 @@
         $('envLbl').textContent = CONFIG.envLbl;
         $('env').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('env').click() } };
         $('env').onclick = () => {
-            $('env').classList.add('hide'); $('after').classList.remove('hide');
-            $('letter').classList.add('typing');
-            const chars = [...CONFIG.letter]; let i = 0;
-            const t = setInterval(() => { $('letter').textContent += chars[i++]; if (i >= chars.length) { clearInterval(t); $('letter').classList.remove('typing') } }, 45);
+            const env = $('env');
+            if (env.dataset.opening) return;
+            env.dataset.opening = '1';
+            env.classList.add('open3d');
+            const r = env.getBoundingClientRect();
+            burst(r.left + r.width / 2, r.top + r.height / 2, 16);
+            setTimeout(() => {
+                env.classList.add('hide'); $('after').classList.remove('hide');
+                $('letter').classList.add('typing');
+                const chars = [...CONFIG.letter]; let i = 0;
+                const t = setInterval(() => { $('letter').textContent += chars[i++]; if (i >= chars.length) { clearInterval(t); $('letter').classList.remove('typing') } }, 45);
+            }, 340);
         };
         CONFIG.coupons.forEach(name => {
             const c = document.createElement('div'); c.className = 'flip coupon';
@@ -1241,20 +1250,56 @@
             else { ac.resume(); tick(); loop = setInterval(tick, 420); $('music').textContent = '🎵' }
         };
 
-        /* ===== STARRY SKY ===== */
+        /* ===== STARRY SKY (3D Parallax + Nebula + Crescent Moon) ===== */
+        let px = 0, py = 0, tx = 0, ty = 0;
         const cv = $('sky'), cx = cv.getContext('2d');
         let stars = [], shoot = null;
+        const moonCv = document.createElement('canvas'); moonCv.width = 96; moonCv.height = 96;
+        (() => {
+            const m = moonCv.getContext('2d');
+            const halo = m.createRadialGradient(48, 48, 12, 48, 48, 48);
+            halo.addColorStop(0, '#ffd47966'); halo.addColorStop(1, '#ffd47900');
+            m.fillStyle = halo; m.fillRect(0, 0, 96, 96);
+            m.fillStyle = '#fff6e0'; m.beginPath(); m.arc(48, 48, 22, 0, 7); m.fill();
+            m.globalCompositeOperation = 'destination-out';
+            m.beginPath(); m.arc(57, 42, 19, 0, 7); m.fill();
+        })();
         function size() {
             cv.width = innerWidth; cv.height = innerHeight;
-            stars = Array.from({ length: 130 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 1.6 + .3, p: Math.random() * 7 }));
+            stars = Array.from({ length: 140 }, () => ({
+                x: Math.random() * cv.width,
+                y: Math.random() * cv.height,
+                z: [.35, .7, 1.15][Math.random() * 3 | 0],
+                r: Math.random() * 1.5 + .35,
+                p: Math.random() * 7
+            }));
         }
         addEventListener('resize', () => { if (innerWidth !== cv.width) size() }); size();
         let lastSky = 0;
         (function draw(t) {
             const dt = lastSky ? Math.min(3, (t - lastSky) / 16.6667) : 1;
             lastSky = t || 0;
+            const pLerp = 1 - Math.pow(.92, dt);
+            px += (tx - px) * pLerp; py += (ty - py) * pLerp;
             cx.clearRect(0, 0, cv.width, cv.height);
-            stars.forEach(s => { cx.globalAlpha = .55 + .45 * Math.sin((t || 0) / 600 + s.p); cx.fillStyle = s.p > 5.5 ? '#ffd479' : '#fff'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill() });
+            // Drifting nebula wisps
+            const nx = cv.width * .28 + Math.sin((t || 0) / 7000) * 30 + px * 8;
+            const ny = cv.height * .26 + Math.cos((t || 0) / 6000) * 20 + py * 8;
+            const neb = cx.createRadialGradient(nx, ny, 10, nx, ny, Math.min(cv.width, cv.height) * .45);
+            neb.addColorStop(0, '#ff6fae18'); neb.addColorStop(.5, '#7c3aed12'); neb.addColorStop(1, 'transparent');
+            cx.fillStyle = neb; cx.fillRect(0, 0, cv.width, cv.height);
+            // Crescent moon
+            cx.globalAlpha = .88;
+            cx.drawImage(moonCv, cv.width * .82 - 48 + px * 10, cv.height * .14 - 48 + py * 10);
+            // 3D depth parallax stars
+            stars.forEach(s => {
+                s.y -= .06 * s.z * dt; if (s.y < -4) s.y = cv.height + 4;
+                const sx = (s.x + px * 22 * s.z + cv.width) % cv.width;
+                const sy = (s.y + py * 16 * s.z + cv.height) % cv.height;
+                cx.globalAlpha = .45 + .5 * Math.sin((t || 0) / 600 + s.p);
+                cx.fillStyle = s.p > 5.4 ? '#ffd479' : '#fff';
+                cx.beginPath(); cx.arc(sx, sy, s.r * (.7 + s.z * .3), 0, 7); cx.fill();
+            });
             if (!shoot && Math.random() < .006 * dt) shoot = { x: Math.random() * cv.width, y: Math.random() * cv.height * .4, l: 1 };
             if (shoot) {
                 cx.globalAlpha = shoot.l; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x - 60, shoot.y - 30); cx.stroke();
@@ -1275,9 +1320,27 @@
             animation: aurora 14s ease-in-out infinite alternate
         }
 
+        body:after {
+            content: "";
+            position: fixed;
+            inset: -25%;
+            z-index: -1;
+            filter: blur(60px);
+            opacity: .35;
+            pointer-events: none;
+            background: conic-gradient(from 120deg at 55% 40%, transparent 0deg, #ff6fae55 60deg, transparent 140deg, #7ee8ff44 210deg, transparent 300deg);
+            animation: aurora2 18s ease-in-out infinite alternate
+        }
+
         @keyframes aurora {
             to {
                 transform: rotate(25deg) scale(1.2)
+            }
+        }
+
+        @keyframes aurora2 {
+            to {
+                transform: rotate(-22deg) scale(1.15) translate(4%, -4%)
             }
         }
 
@@ -1328,13 +1391,19 @@
         function fit() { W = fc.width = innerWidth; H = fc.height = innerHeight } fit(); addEventListener('resize', fit);
         const COL = ['#ff6fae', '#ffd479', '#b566ff', '#7ee8ff', '#ffffff'];
         const rnd = (a, b) => a + Math.random() * (b - a), pick = () => COL[Math.random() * COL.length | 0];
-        let sparks = [], dust = [], rockets = [], lanterns = [], warp = 0;
+        let sparks = [], dust = [], rockets = [], lanterns = [], ripples = [], warp = 0;
+        const bokeh = Array.from({ length: 18 }, () => ({
+            x: rnd(0, innerWidth), y: rnd(0, innerHeight),
+            r: rnd(14, 38), v: rnd(.14, .38), p: rnd(0, 6.3), c: pick()
+        }));
         const streaks = Array.from({ length: 90 }, () => ({ a: rnd(0, 6.3), d: Math.random(), c: pick() }));
         const spark = (x, y, vx, vy, c, life = 1, grav = .03) => { if (sparks.length < 900) sparks.push({ x, y, vx, vy, c, life, grav }) };
+        const ripple = (x, y) => { if (ripples.length < 24) ripples.push({ x, y, r: 4, life: 1, c: pick() }) };
 
-        // Finger trail stardust
+        // Finger trail stardust & tap ripples
         function trail(e) { const p = e.touches ? e.touches[0] : e; for (let i = 0; i < 3; i++)spark(p.clientX, p.clientY, rnd(-1, 1), rnd(-1, 1), pick(), .7) }
         addEventListener('touchmove', trail, { passive: true }); addEventListener('mousemove', trail);
+        addEventListener('pointerdown', e => { ripple(e.clientX, e.clientY) }, { passive: true });
 
         // Heart-shaped fireworks
         const hx = t => 16 * Math.sin(t) ** 3, hy = t => -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
@@ -1358,6 +1427,27 @@
             const dt = lastFx ? Math.min(3, (t - lastFx) / 16.6667) : 1;
             lastFx = t || 0;
             g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+            // Dreamy floating bokeh fireflies
+            bokeh.forEach(b => {
+                b.y -= b.v * dt; if (b.y < -b.r * 2) { b.y = H + b.r * 2; b.x = rnd(0, W); }
+                const bx = b.x + Math.sin(t / 1800 + b.p) * 18;
+                const gr = g.createRadialGradient(bx, b.y, 1, bx, b.y, b.r);
+                gr.addColorStop(0, b.c + '2e'); gr.addColorStop(1, b.c + '00');
+                g.globalAlpha = .55 + .35 * Math.sin(t / 1100 + b.p);
+                g.fillStyle = gr; g.beginPath(); g.arc(bx, b.y, b.r, 0, 7); g.fill();
+            });
+            // Concentric tap ripple shockwaves
+            ripples = ripples.filter(rp => {
+                rp.r += 2.6 * dt; rp.life -= .024 * dt;
+                if (rp.life <= 0) return false;
+                g.globalAlpha = rp.life * .55; g.strokeStyle = rp.c; g.lineWidth = 2;
+                g.beginPath(); g.arc(rp.x, rp.y, rp.r, 0, 7); g.stroke();
+                if (rp.r > 14) {
+                    g.globalAlpha = rp.life * .28;
+                    g.beginPath(); g.arc(rp.x, rp.y, rp.r * .58, 0, 7); g.stroke();
+                }
+                return true;
+            });
             if (warp > 0) {
                 const R = Math.max(W, H) * .75;
                 streaks.forEach(s => {
@@ -2133,14 +2223,15 @@
 
         .env-flap {
             position: absolute;
-            top: -54px;
-            left: 50%;
-            width: 170px;
-            height: 110px;
-            background: linear-gradient(135deg, #ffe7f1, #ffcade);
-            border: 2px solid #ff6fae55;
-            transform: translateX(-50%) rotate(45deg);
-            border-radius: 14px
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 82px;
+            background: linear-gradient(180deg, #ffe7f1, #ffc6dc);
+            border-radius: 14px 14px 0 0;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: 50% 0%;
+            transition: transform .42s cubic-bezier(.22, 1.2, .36, 1)
         }
 
         .env-seal {
@@ -2494,6 +2585,159 @@
                 opacity: .35
             }
         }
+
+        /* ===== 3D MODELS, HOLOGRAPHIC CERT & TILT FX ===== */
+        .heart3d {
+            width: min(168px, 44vw);
+            height: min(152px, 40vw);
+            margin: 0 auto 4px;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+            filter: drop-shadow(0 0 22px #ff6fae66)
+        }
+
+        .heart3d:active {
+            cursor: grabbing
+        }
+
+        .heart3d-big {
+            width: min(230px, 58vw);
+            height: min(208px, 52vw);
+            margin-bottom: 10px
+        }
+
+        .env-card {
+            perspective: 750px;
+            transform-style: preserve-3d;
+            overflow: visible
+        }
+
+        .env-flap {
+            transform-origin: 50% 0%;
+            transition: transform .42s cubic-bezier(.22, 1.2, .36, 1)
+        }
+
+        .env-mini {
+            position: absolute;
+            top: 32px;
+            font-size: 2rem;
+            opacity: 0;
+            transform: translateY(10px) scale(.8);
+            transition: transform .4s ease, opacity .3s ease;
+            z-index: 1;
+            pointer-events: none
+        }
+
+        .env-card.open3d .env-flap {
+            transform: rotateX(-165deg)
+        }
+
+        .env-card.open3d .env-mini {
+            opacity: 1;
+            transform: translateY(-48px) scale(1.1)
+        }
+
+        .env-card.open3d .env-seal {
+            opacity: 0;
+            transform: scale(.5);
+            transition: .2s
+        }
+
+        .deck {
+            perspective: 1100px;
+            transform-style: preserve-3d
+        }
+
+        .deck-card.back-card {
+            transform: translateZ(-24px) translateY(6px) scale(.94) rotate(-3.2deg)
+        }
+
+        .deck-card.back-card-2 {
+            transform: translateZ(-48px) translateY(12px) scale(.89) rotate(3.6deg)
+        }
+
+        .tier {
+            background-image: linear-gradient(90deg, #0003, #fff3 28%, #fff1 54%, #0004), linear-gradient(var(--cream) 0 30%, var(--pink) 30%)
+        }
+
+        .t2 {
+            background-image: linear-gradient(90deg, #0003, #fff3 28%, #fff1 54%, #0004), linear-gradient(var(--cream) 0 25%, #b566ff 25%)
+        }
+
+        .plate {
+            box-shadow: 0 7px 16px #0006, inset 0 2px 4px #fff9
+        }
+
+        .cert {
+            overflow: hidden
+        }
+
+        .cert:after {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            pointer-events: none;
+            background: linear-gradient(125deg, transparent 34%, #ff6fae33 44%, #ffd47944 50%, #7ee8ff33 56%, transparent 66%);
+            mix-blend-mode: screen;
+            animation: holo 4.8s ease-in-out infinite
+        }
+
+        @keyframes holo {
+            0%, 100% { transform: translateX(-35%) rotate(-8deg) }
+            50% { transform: translateX(35%) rotate(-8deg) }
+        }
+
+        .cert-pic-wrap {
+            position: relative;
+            width: 124px;
+            height: 124px;
+            margin: 6px auto 10px;
+            display: grid;
+            place-items: center
+        }
+
+        .cert-pic-wrap .cert-pic {
+            margin: 0
+        }
+
+        .cert-orbit {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            animation: orbit 5.5s linear infinite
+        }
+
+        .cert-orbit i {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold)
+        }
+
+        .cert-orbit i:nth-child(1) { top: -2px; left: 50%; transform: translateX(-50%) }
+        .cert-orbit i:nth-child(2) { bottom: 14px; left: 6px; background: var(--pink); box-shadow: 0 0 8px var(--pink) }
+        .cert-orbit i:nth-child(3) { bottom: 14px; right: 6px }
+
+        @keyframes orbit {
+            to { transform: rotate(360deg) }
+        }
+
+        .tilt3d {
+            transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+            transition: transform .18s ease-out;
+            will-change: transform
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *:before, *:after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important
+            }
+        }
     </style>
     <script>
         /* ===== 1B. COUNTDOWN GATE ===== */
@@ -2630,7 +2874,7 @@
                 ready = true;
             }
             const baseEnv = $('env').onclick;
-            $('env').onclick = () => { baseEnv(); requestAnimationFrame(paintCover) };
+            $('env').onclick = () => { baseEnv(); setTimeout(() => requestAnimationFrame(paintCover), 370) };
             addEventListener('resize', () => { if (ready && !revealed && box.clientWidth && box.clientWidth !== cv.width) paintCover() });
             function pt(e) {
                 const r = cv.getBoundingClientRect();
@@ -2885,8 +3129,8 @@
                                 pt.style.cssText = `left:${Math.random() * 90}vw;top:-30px;font-size:${1.2 + Math.random() * 1.1}rem`;
                                 document.body.appendChild(pt);
                                 pt.animate([
-                                    { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
-                                    { transform: `translate(${(Math.random() - .5) * 140}px,110vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                                    { transform: 'translate(0,0) rotate3d(1,.6,.3,0deg)', opacity: 1 },
+                                    { transform: `translate(${(Math.random() - .5) * 140}px,110vh) rotate3d(1,.6,.3,${360 + Math.random() * 360}deg)`, opacity: 0 }
                                 ], { duration: 3400 + Math.random() * 2200, delay: k * 140, easing: 'ease-in' }).onfinish = () => pt.remove();
                             }
                         }, 650);
@@ -3103,6 +3347,166 @@
                 s.onclick = e => { e.stopPropagation(); popSweet(e.clientX, e.clientY); s.remove(); };
                 anim.onfinish = () => s.remove();
             }, 14000);
+        })();
+
+        /* ===== 3D LIT CRYSTAL HEART + GYRO/TOUCH 3D TILT ===== */
+        (() => {
+            function buildHeartMesh() {
+                const N = 26, pts = [];
+                for (let i = 0; i < N; i++) {
+                    const t = (i / N) * Math.PI * 2;
+                    const x = 16 * Math.pow(Math.sin(t), 3) / 17;
+                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
+                    pts.push([x, y]);
+                }
+                const verts = [], tris = [];
+                const fApex = 0, bApex = 1;
+                verts.push([0, -.06, .52], [0, -.06, -.52]);
+                const fRing = 2, rRing = 2 + N, bRing = 2 + 2 * N;
+                pts.forEach(([x, y]) => verts.push([x * .76, y * .76, .22]));
+                pts.forEach(([x, y]) => verts.push([x, y, 0]));
+                pts.forEach(([x, y]) => verts.push([x * .76, y * .76, -.22]));
+                for (let i = 0; i < N; i++) {
+                    const ni = (i + 1) % N;
+                    tris.push([fApex, fRing + i, fRing + ni, 1]);
+                    tris.push([fRing + i, rRing + i, rRing + ni, .85]);
+                    tris.push([fRing + i, rRing + ni, fRing + ni, .85]);
+                    tris.push([rRing + i, bRing + i, bRing + ni, .7]);
+                    tris.push([rRing + i, bRing + ni, rRing + ni, .7]);
+                    tris.push([bApex, bRing + ni, bRing + i, .95]);
+                }
+                return { verts, tris };
+            }
+            const mesh = buildHeartMesh();
+            const norm3 = (a, b, c) => { const m = Math.hypot(a, b, c) || 1; return [a / m, b / m, c / m]; };
+            const L1 = norm3(-.42, -.55, .72), L2 = norm3(.6, .4, .5);
+
+            function mount3DHeart(canvas, stopParentClick) {
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                let W = 0, H = 0, rx = .15, ry = .25, vx = 0, vy = .012, drag = false, moved = false, lx = 0, ly = 0, lastT = 0;
+                const orbitStars = Array.from({ length: 12 }, (_, i) => ({ a: (i / 12) * Math.PI * 2, r: 1.32, y: Math.sin(i * 1.3) * .22 }));
+                function resize() {
+                    const r = canvas.getBoundingClientRect();
+                    const dpr = Math.min(2, window.devicePixelRatio || 1);
+                    const nw = Math.max(120, Math.round((r.width || 170) * dpr));
+                    const nh = Math.max(110, Math.round((r.height || 155) * dpr));
+                    if (canvas.width !== nw || canvas.height !== nh) { W = canvas.width = nw; H = canvas.height = nh; }
+                }
+                canvas.addEventListener('pointerdown', e => {
+                    drag = true; moved = false; lx = e.clientX; ly = e.clientY;
+                    if (stopParentClick) e.stopPropagation();
+                    try { canvas.setPointerCapture(e.pointerId) } catch { }
+                });
+                canvas.addEventListener('pointermove', e => {
+                    if (!drag) return;
+                    const dx = e.clientX - lx, dy = e.clientY - ly;
+                    if (Math.hypot(dx, dy) > 4) moved = true;
+                    ry += dx * .014; rx = Math.max(-.85, Math.min(.85, rx + dy * .012));
+                    vy = dx * .0025; vx = dy * .002;
+                    lx = e.clientX; ly = e.clientY;
+                });
+                const endDrag = () => { drag = false; };
+                canvas.addEventListener('pointerup', endDrag);
+                canvas.addEventListener('pointercancel', endDrag);
+                if (stopParentClick) canvas.addEventListener('click', e => { if (moved) e.stopPropagation(); });
+
+                function rot(v, crx, srx, cry, sry, sc) {
+                    const x0 = v[0] * sc, y0 = v[1] * sc, z0 = v[2] * sc;
+                    const x1 = x0 * cry + z0 * sry, z1 = -x0 * sry + z0 * cry;
+                    const y2 = y0 * crx - z1 * srx, z2 = y0 * srx + z1 * crx;
+                    return [x1, y2, z2];
+                }
+                function proj([x, y, z]) {
+                    const fov = 3.2, k = (Math.min(W, H) * .39) * (fov / (fov - z));
+                    return [W / 2 + x * k, H / 2 + y * k, z];
+                }
+
+                (function draw(t) {
+                    const dt = lastT ? Math.min(3, (t - lastT) / 16.6667) : 1;
+                    lastT = t || 0;
+                    const active = !document.hidden && canvas.closest('.s')?.classList.contains('on');
+                    if (active) {
+                        resize();
+                        if (!drag) {
+                            ry += vy * dt; rx += vx * dt;
+                            vy = vy * Math.pow(.96, dt) + .011 * (1 - Math.pow(.96, dt));
+                            vx *= Math.pow(.92, dt);
+                            rx += (.12 * Math.sin(t / 1400) - rx) * .015 * dt;
+                        }
+                        ctx.clearRect(0, 0, W, H);
+                        const beat = 1 + .045 * Math.sin((t || 0) / 380);
+                        const crx = Math.cos(rx), srx = Math.sin(rx), cry = Math.cos(ry), sry = Math.sin(ry);
+                        const tv = mesh.verts.map(v => rot(v, crx, srx, cry, sry, beat));
+                        const pv = tv.map(proj);
+                        const items = [];
+                        mesh.tris.forEach(([ia, ib, ic, tone]) => {
+                            const a = tv[ia], b = tv[ib], c = tv[ic];
+                            let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
+                            let ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+                            let nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+                            const cx0 = (a[0] + b[0] + c[0]) / 3, cy0 = (a[1] + b[1] + c[1]) / 3, cz0 = (a[2] + b[2] + c[2]) / 3;
+                            if (nx * cx0 + ny * cy0 + nz * cz0 < 0) { nx = -nx; ny = -ny; nz = -nz; }
+                            const len = Math.hypot(nx, ny, nz) || 1;
+                            nx /= len; ny /= len; nz /= len;
+                            if (nz < -.06) return;
+                            const d1 = Math.max(0, nx * L1[0] + ny * L1[1] + nz * L1[2]);
+                            const d2 = Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]);
+                            const spec = Math.pow(Math.max(0, 2 * d1 * nz - L1[2]), 14);
+                            const light = Math.min(88, 28 + (d1 * 36 + d2 * 14) * tone + spec * 38);
+                            const hue = tone < .9 ? 338 + spec * 18 : 332 + spec * 14;
+                            items.push({ z: cz0, type: 'tri', pa: pv[ia], pb: pv[ib], pc: pv[ic], fill: `hsl(${hue | 0},90%,${light | 0}%)`, spec });
+                        });
+                        orbitStars.forEach((s, idx) => {
+                            const ang = s.a + (t || 0) / 1400;
+                            const p3 = rot([Math.cos(ang) * s.r, s.y, Math.sin(ang) * s.r], crx, srx, cry, sry, 1);
+                            const p2 = proj(p3);
+                            items.push({ z: p3[2], type: 'star', x: p2[0], y: p2[1], r: (idx % 2 ? 3 : 2.1) * (W / 170), gold: idx % 3 !== 0 });
+                        });
+                        items.sort((u, v) => u.z - v.z);
+                        items.forEach(it => {
+                            if (it.type === 'tri') {
+                                ctx.beginPath(); ctx.moveTo(it.pa[0], it.pa[1]); ctx.lineTo(it.pb[0], it.pb[1]); ctx.lineTo(it.pc[0], it.pc[1]); ctx.closePath();
+                                ctx.fillStyle = it.fill; ctx.fill();
+                                ctx.strokeStyle = it.spec > .35 ? '#ffd479aa' : '#ffd47924';
+                                ctx.lineWidth = .9; ctx.stroke();
+                            } else {
+                                ctx.globalAlpha = it.z > 0 ? .95 : .45;
+                                ctx.fillStyle = it.gold ? '#ffd479' : '#ff9ac4';
+                                ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, 7); ctx.fill();
+                                ctx.globalAlpha = 1;
+                            }
+                        });
+                    }
+                    requestAnimationFrame(draw);
+                })(0);
+            }
+            mount3DHeart($('heart3dOpen'), false);
+            mount3DHeart($('heart3dEnd'), true);
+
+            // Unified pointer + gyroscope 3D card tilt & parallax
+            ['#mem', '.bq-wrap', '.heart-collage'].forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el) el.classList.add('tilt3d');
+            });
+            const setTilt = (nx, ny) => {
+                tx = Math.max(-1, Math.min(1, nx));
+                ty = Math.max(-1, Math.min(1, ny));
+                const rx = (-ty * 7).toFixed(2) + 'deg', ry = (tx * 7).toFixed(2) + 'deg';
+                document.querySelectorAll('.s.on .tilt3d, .s.on .cert').forEach(el => {
+                    el.classList.add('tilt3d');
+                    el.style.setProperty('--rx', rx);
+                    el.style.setProperty('--ry', ry);
+                });
+            };
+            addEventListener('pointermove', e => {
+                if (e.buttons) return;
+                setTilt((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2);
+            }, { passive: true });
+            addEventListener('deviceorientation', e => {
+                if (e.gamma == null || e.beta == null) return;
+                setTilt(e.gamma / 30, (e.beta - 35) / 30);
+            });
         })();
     </script>
 </body>
