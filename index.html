@@ -490,6 +490,7 @@
 <body>
     <canvas id="sky"></canvas>
     <button class="icon" id="music" aria-label="Music">🔇</button>
+    <button class="icon mode-pill hide" id="musicMode" aria-label="Change melody"></button>
     <button class="icon hide" id="secret" aria-label="Secret">⭐</button>
 
     <div class="over hide" id="countdown">
@@ -509,7 +510,7 @@
     <section class="s on">
         <div class="in" id="lock">
             <div class="big">🔒</div>
-            <h2>Shudhu Bou-r jonno 🔒</h2>
+            <h2>Shudhu Bou er jonno 🔒</h2>
             <input id="pw" type="password" placeholder="Password dao, Bou" autocapitalize="off" aria-label="Password">
             <p id="hint"></p><button id="unlock">Kholo 🩷</button>
         </div>
@@ -581,7 +582,21 @@
             <div class="jar" id="jar">🩷💛🩷💜🩷💛🩷💜🩷</div>
             <b id="count"></b>
             <p class="note" id="reason" aria-live="polite"></p>
-            <button data-next class="hide" id="n3">Ebar porikkha 😏</button>
+            <button data-next class="hide" id="n3">Ebar choto khela 💘</button>
+        </div>
+    </section>
+
+    <section class="s" id="catch">
+        <div class="in">
+            <h2 id="catchTitle"></h2>
+            <p id="catchSub"></p>
+            <b class="pill-count" id="catchHud"></b>
+            <div class="con-box catch-box" id="catchBox">
+                <canvas class="con-svg" id="catchCv" aria-label="Heart catching game"></canvas>
+            </div>
+            <p class="note" id="catchMsg" aria-live="polite"></p>
+            <button type="button" id="catchStart"></button>
+            <button data-next class="hide" id="nCatch"></button>
         </div>
     </section>
 
@@ -626,7 +641,8 @@
         <div class="in">
             <h2>Tomar jonno 💌</h2>
             <div class="env env-card" id="env" role="button" tabindex="0" aria-label="Open letter"><span
-                    class="env-flap"></span><span class="env-mini">💌</span><span class="env-seal">🩷</span><span class="env-lbl" id="envLbl"></span>
+                    class="env-flap"></span><span class="env-mini">💌</span><span class="env-seal">🩷</span><span
+                    class="env-lbl" id="envLbl"></span>
             </div>
             <div id="after" class="hide">
                 <div class="letter" id="letter"></div>
@@ -645,6 +661,20 @@
                 </div>
                 <p style="margin-top:16px">Psst… upore kone ekta ⭐ lukano ache</p>
             </div>
+        </div>
+    </section>
+
+    <section class="s" id="wheel">
+        <div class="in">
+            <h2 id="wheelTitle"></h2>
+            <p id="wheelSub"></p>
+            <div class="wheel-wrap" id="wheelWrap">
+                <div class="wheel-pin" aria-hidden="true">▼</div>
+                <canvas id="wheelCv" width="280" height="280" aria-label="Lucky prize wheel"></canvas>
+            </div>
+            <p class="note" id="wheelMsg" aria-live="polite"></p>
+            <button type="button" id="spinBtn"></button>
+            <button data-next class="hide" id="nWheel"></button>
         </div>
     </section>
 
@@ -690,6 +720,18 @@
                 <p class="vibe-title" id="promTitle"></p>
                 <div class="chip-grid" id="promGrid"></div>
                 <small class="sc-pct" id="promStatus"></small>
+            </div>
+            <div class="vibe-box kiss-box" id="kissBox">
+                <div class="kiss-row">
+                    <button type="button" class="kiss-btn" id="kissBtn"></button>
+                    <b class="pill-count" id="kissCount"></b>
+                </div>
+                <p class="vibe-title" id="userWishTitle" style="margin-top:12px"></p>
+                <div class="wish-row">
+                    <input id="userWishIn" type="text" maxlength="120" aria-label="Your wish">
+                    <button type="button" class="wish-send" id="userWishBtn"></button>
+                </div>
+                <small class="sc-pct" id="userWishSaved"></small>
             </div>
             <button type="button" class="wa-btn" id="waBtn"></button>
         </div>
@@ -818,7 +860,41 @@
                 sub: "Angul diye ghoshe dekho ✨",
                 cover: "Scratch koro 🎁",
                 prize: "Tomar birthday treat amar pokkho theke 🍔 Tumi shudhu shundor hoye esho 🩷",
-                next: "Tomar jonno phul ache 💐"
+                next: "Lucky Wheel ghurao 🎡"
+            },
+            catchGame: {
+                title: "Hridoy Dhoro 💘",
+                sub: "10 ta heart dhoro, rag (😤) theke bachho 😜",
+                start: "Khela shuru 💘",
+                replay: "Abar khelo 💘",
+                ragToast: "Ota rag chilo! Bacho 😜",
+                done: "Tumi amar mon churi kore niso 💘",
+                next: "Akashe Tara Juro ✨"
+            },
+            wheel: {
+                title: "Bou-er Lucky Wheel 🎡",
+                sub: "Spin kore tomar special gift jito ✨",
+                spin: "Ghurao Bou 🎡",
+                again: "Aro ekbar ghurao 🎡",
+                winPrefix: "Tumi jitecho: ",
+                next: "Tomar jonno phul ache 💐",
+                prizes: [
+                    "100 ta Kiss 😘",
+                    "Ice Cream Date 🍦",
+                    "Midnight Call 📞",
+                    "Long Hug 🤗",
+                    "Shopping Treat 🛍️",
+                    "Shob Gulo! 🎁"
+                ]
+            },
+            musicModes: ["🎹 Piano", "✨ Music Box", "🎂 HBD"],
+            kiss: {
+                btn: "Jan-ke Kiss Pathao 💋",
+                count: "ta kiss pathaiso 💋",
+                wishTitle: "Tomar moner kotha / wish likho ✍️",
+                wishPlaceholder: "Amar birthday wish...",
+                wishSend: "Save ✨",
+                wishSaved: "Tomar wish save hoyeche: "
             },
             bouquet: {
                 title: "Tomar jonno phuler tora 💐",
@@ -1229,25 +1305,45 @@
         };
         $('end').onclick = () => { $('end').classList.remove('on'); clearInterval(rain); clearInterval(hbBuzz) };
 
-        /* ===== MUSIC: soft generated piano loop ===== */
-        let ac, loop, beat = 0;
+        /* ===== MUSIC: soft generated piano + mode switcher ===== */
+        let ac, loop, beat = 0, mMode = 0;
         const chords = [[262, 330, 392, 494], [220, 262, 330, 392], [175, 220, 262, 330], [196, 247, 294, 392]];
-        function note(f, v) {
+        const hbdLoop = [262, 262, 294, 262, 349, 330, 0, 262, 262, 294, 262, 392, 349, 0, 262, 262, 523, 440, 349, 330, 294, 0, 466, 466, 440, 349, 392, 349, 0, 0];
+        function note(f, v, type = 'triangle', dur = 1.8) {
+            if (!f) return;
             const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-            o.type = 'triangle'; o.frequency.value = f;
-            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 1.8);
-            o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1.9);
+            o.type = type; o.frequency.value = f;
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+            o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .1);
         }
         function tick() {
-            const ch = chords[(beat / 8 | 0) % 4], i = beat % 8;
-            if (i === 0) note(ch[0] / 2, .1);
-            note(ch[[0, 1, 2, 3, 2, 1, 2, 1][i]] * (i === 3 ? 2 : 1), .08);
+            if (mMode === 1) {
+                const ch = chords[(beat / 8 | 0) % 4], i = beat % 8;
+                note(ch[[0, 2, 1, 3, 2, 3, 1, 2][i]] * 2, .06, 'sine', .9);
+            } else if (mMode === 2) {
+                note(hbdLoop[beat % hbdLoop.length], .08, 'sine', .75);
+            } else {
+                const ch = chords[(beat / 8 | 0) % 4], i = beat % 8;
+                if (i === 0) note(ch[0] / 2, .1);
+                note(ch[[0, 1, 2, 3, 2, 1, 2, 1][i]] * (i === 3 ? 2 : 1), .08);
+            }
             beat++;
         }
+        $('musicMode').textContent = CONFIG.musicModes[0];
+        $('musicMode').onclick = () => {
+            mMode = (mMode + 1) % CONFIG.musicModes.length;
+            beat = 0;
+            $('musicMode').textContent = CONFIG.musicModes[mMode];
+        };
         $('music').onclick = () => {
             ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-            if (loop) { clearInterval(loop); loop = null; $('music').textContent = '🔇' }
-            else { ac.resume(); tick(); loop = setInterval(tick, 420); $('music').textContent = '🎵' }
+            if (loop) {
+                clearInterval(loop); loop = null; $('music').textContent = '🔇';
+                $('musicMode').classList.add('hide');
+            } else {
+                ac.resume(); tick(); loop = setInterval(tick, 420); $('music').textContent = '🎵';
+                $('musicMode').classList.remove('hide');
+            }
         };
 
         /* ===== STARRY SKY (3D Parallax + Nebula + Crescent Moon) ===== */
@@ -2489,6 +2585,7 @@
 
         .wa-btn {
             margin-top: 14px;
+            margin-bottom: 28px;
             background: linear-gradient(120deg, #22c55e, #16a34a);
             box-shadow: 0 0 22px #22c55e55
         }
@@ -2684,8 +2781,15 @@
         }
 
         @keyframes holo {
-            0%, 100% { transform: translateX(-35%) rotate(-8deg) }
-            50% { transform: translateX(35%) rotate(-8deg) }
+
+            0%,
+            100% {
+                transform: translateX(-35%) rotate(-8deg)
+            }
+
+            50% {
+                transform: translateX(35%) rotate(-8deg)
+            }
         }
 
         .cert-pic-wrap {
@@ -2717,12 +2821,28 @@
             box-shadow: 0 0 8px var(--gold)
         }
 
-        .cert-orbit i:nth-child(1) { top: -2px; left: 50%; transform: translateX(-50%) }
-        .cert-orbit i:nth-child(2) { bottom: 14px; left: 6px; background: var(--pink); box-shadow: 0 0 8px var(--pink) }
-        .cert-orbit i:nth-child(3) { bottom: 14px; right: 6px }
+        .cert-orbit i:nth-child(1) {
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%)
+        }
+
+        .cert-orbit i:nth-child(2) {
+            bottom: 14px;
+            left: 6px;
+            background: var(--pink);
+            box-shadow: 0 0 8px var(--pink)
+        }
+
+        .cert-orbit i:nth-child(3) {
+            bottom: 14px;
+            right: 6px
+        }
 
         @keyframes orbit {
-            to { transform: rotate(360deg) }
+            to {
+                transform: rotate(360deg)
+            }
         }
 
         .tilt3d {
@@ -2731,8 +2851,127 @@
             will-change: transform
         }
 
+        /* ===== MUSIC MODE, CATCH GAME, WHEEL & KISS/WISH ===== */
+        .mode-pill {
+            left: calc(62px + env(safe-area-inset-left));
+            width: auto;
+            padding: 0 12px;
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--gold);
+            border: 1px solid #ffd47955
+        }
+
+        body.wait #musicMode {
+            display: none !important
+        }
+
+        #dots {
+            gap: clamp(4px, 1.4vw, 8px)
+        }
+
+        #dots i {
+            width: 8px;
+            height: 8px
+        }
+
+        #dots i.on {
+            width: 22px
+        }
+
+        .catch-box {
+            cursor: crosshair;
+            margin-top: 10px
+        }
+
+        .wheel-wrap {
+            position: relative;
+            width: min(272px, 76vw);
+            height: min(272px, 76vw);
+            margin: 14px auto 4px;
+            display: grid;
+            place-items: center
+        }
+
+        #wheelCv {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 32px #ff6fae66, 0 0 0 4px #ffd479aa
+        }
+
+        .wheel-pin {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.7rem;
+            color: var(--gold);
+            text-shadow: 0 2px 10px #120b2e;
+            z-index: 3;
+            pointer-events: none
+        }
+
+        .kiss-box {
+            margin-top: 12px
+        }
+
+        .kiss-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px
+        }
+
+        .kiss-btn {
+            margin-top: 0;
+            padding: 10px 18px;
+            min-height: 44px;
+            font-size: .95rem
+        }
+
+        .kiss-row .pill-count {
+            margin-top: 0
+        }
+
+        .wish-row {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .wish-row input {
+            margin-top: 0;
+            flex: 1;
+            min-width: 0;
+            padding: 10px 14px;
+            min-height: 44px;
+            font-size: .92rem;
+            text-align: left;
+            background: rgba(255, 255, 255, .1);
+            border: 1.5px solid #ffd47966;
+            color: #fff
+        }
+
+        .wish-row input::placeholder {
+            color: #ffe6f299
+        }
+
+        .wish-send {
+            margin-top: 0;
+            padding: 10px 16px;
+            min-height: 44px;
+            font-size: .9rem;
+            flex-shrink: 0;
+            animation: none
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            *, *:before, *:after {
+
+            *,
+            *:before,
+            *:after {
                 animation-duration: .01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important
@@ -3162,8 +3401,193 @@
             };
         })();
 
+        /* ===== 4A. CATCH-THE-HEARTS MINI-GAME ===== */
+        (() => {
+            const cv = $('catchCv'), c = cv.getContext('2d');
+            const W0 = 300, H0 = 260; cv.width = W0; cv.height = H0;
+            $('catchTitle').textContent = CONFIG.catchGame.title;
+            $('catchSub').textContent = CONFIG.catchGame.sub;
+            $('catchStart').textContent = CONFIG.catchGame.start;
+            $('nCatch').textContent = CONFIG.catchGame.next;
+            let playing = false, won = false, score = 0, leftMs = 15000, px = W0 / 2, drops = [], lastT = 0, spawnT = 0, raf = 0;
+            function updHud() {
+                $('catchHud').textContent = `${Math.max(0, score)}/10 ❤️ · ${Math.ceil(leftMs / 1000)}s`;
+            }
+            function drawVecHeart(cx0, cy0, s, fill, stroke) {
+                c.save(); c.translate(cx0, cy0);
+                c.beginPath();
+                c.moveTo(0, s * .35);
+                c.bezierCurveTo(-s * .5, -s * .55, -s * 1.25, s * .05, 0, s);
+                c.bezierCurveTo(s * 1.25, s * .05, s * .5, -s * .55, 0, s * .35);
+                c.closePath();
+                c.fillStyle = fill; c.fill();
+                if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1.4; c.stroke(); }
+                c.restore();
+            }
+            function drawCatcher(cx0, cy0) {
+                c.save(); c.translate(cx0, cy0);
+                const grad = c.createLinearGradient(-24, -10, 24, 14);
+                grad.addColorStop(0, '#ff6fae'); grad.addColorStop(1, '#ffd479');
+                c.beginPath();
+                c.moveTo(-24, -6); c.quadraticCurveTo(0, 20, 24, -6);
+                c.lineTo(19, 8); c.quadraticCurveTo(0, 18, -19, 8);
+                c.closePath();
+                c.fillStyle = grad; c.fill();
+                c.strokeStyle = '#fff8'; c.lineWidth = 1.5; c.stroke();
+                drawVecHeart(0, -11, 8, '#ff4f9a', '#ffd479');
+                c.restore();
+            }
+            function drawIdle() {
+                c.clearRect(0, 0, W0, H0);
+                drawCatcher(px, H0 - 22);
+                c.font = '700 15px "Baloo Da 2",sans-serif'; c.fillStyle = '#ffd479';
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText('Tap Khela shuru!', W0 / 2, H0 / 2 - 8);
+            }
+            function finish() {
+                playing = false;
+                if (raf) { cancelAnimationFrame(raf); raf = 0; }
+                won = true;
+                $('catchMsg').textContent = CONFIG.catchGame.done + ` (${Math.max(0, score)} ❤️)`;
+                $('catchMsg').classList.add('pop');
+                $('catchStart').textContent = CONFIG.catchGame.replay;
+                $('catchStart').classList.remove('hide');
+                $('nCatch').classList.remove('hide');
+                $('nCatch').classList.add('pop');
+                boom({ particleCount: 95, spread: 85 });
+                buzz([45, 70, 45]);
+            }
+            function stepGame(t) {
+                if (!playing) return;
+                if (!lastT) lastT = t;
+                const rawDt = Math.min(50, t - lastT); lastT = t;
+                const dt = rawDt / 16.6667;
+                leftMs = Math.max(0, leftMs - rawDt);
+                spawnT += rawDt;
+                if (spawnT > 420) {
+                    spawnT = 0;
+                    const r = Math.random();
+                    drops.push({
+                        x: rnd(24, W0 - 24), y: -16,
+                        v: rnd(2.1, 3.6),
+                        kind: r < .18 ? 'bad' : r < .33 ? 'gold' : 'heart'
+                    });
+                }
+                c.clearRect(0, 0, W0, H0);
+                c.font = '22px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                drops = drops.filter(d => {
+                    d.y += d.v * dt;
+                    if (Math.abs(d.x - px) < 28 && d.y > H0 - 44 && d.y < H0 - 8) {
+                        if (d.kind === 'bad') {
+                            score = Math.max(0, score - 1);
+                            showToast(CONFIG.catchGame.ragToast);
+                            buzz(60);
+                        } else {
+                            score += d.kind === 'gold' ? 2 : 1;
+                            spark(cv.getBoundingClientRect().left + d.x / W0 * cv.getBoundingClientRect().width, cv.getBoundingClientRect().top + d.y / H0 * cv.getBoundingClientRect().height, 0, -2, '#ffd479', .7);
+                            buzz(20);
+                        }
+                        updHud();
+                        return false;
+                    }
+                    if (d.kind === 'heart') drawVecHeart(d.x, d.y - 6, 11, '#ff5ca3', '#ffd479aa');
+                    else if (d.kind === 'gold') { c.fillText('👑', d.x, d.y); }
+                    else { c.fillText('😤', d.x, d.y); }
+                    return d.y < H0 + 24;
+                });
+                drawCatcher(px, H0 - 22);
+                updHud();
+                if (score >= 10 || leftMs <= 0) { finish(); return; }
+                raf = requestAnimationFrame(stepGame);
+            }
+            function startGame() {
+                playing = true; score = 0; leftMs = 15000; drops = []; lastT = 0; spawnT = 300;
+                $('catchStart').classList.add('hide');
+                $('catchMsg').textContent = '';
+                updHud();
+                if (raf) cancelAnimationFrame(raf);
+                raf = requestAnimationFrame(stepGame);
+            }
+            $('catchStart').onclick = startGame;
+            const moveTo = e => {
+                const r = cv.getBoundingClientRect(); if (!r.width) return;
+                px = Math.max(24, Math.min(W0 - 24, (e.clientX - r.left) * (W0 / r.width)));
+            };
+            cv.addEventListener('pointerdown', e => { if (!playing && !won) startGame(); moveTo(e); });
+            cv.addEventListener('pointermove', e => { if (playing) moveTo(e); });
+            updHud(); drawIdle();
+        })();
+
+        /* ===== 8A. BOU-ER LUCKY WHEEL ===== */
+        let wonPrize = '';
+        (() => {
+            const cv = $('wheelCv'), c = cv.getContext('2d'), prizes = CONFIG.wheel.prizes, n = prizes.length;
+            $('wheelTitle').textContent = CONFIG.wheel.title;
+            $('wheelSub').textContent = CONFIG.wheel.sub;
+            $('spinBtn').textContent = CONFIG.wheel.spin;
+            $('nWheel').textContent = CONFIG.wheel.next;
+            const cols = ['#ff4f9a', '#441f7a', '#ffd479', '#8a3ffc', '#ff7ab8', '#2b1656'];
+            const textCols = ['#fff', '#fff', '#22104a', '#fff', '#22104a', '#ffd479'];
+            let angle = 0, spinning = false;
+            function drawWheel(rot) {
+                const cx0 = 140, cy0 = 140, R = 132, arc = (Math.PI * 2) / n;
+                c.clearRect(0, 0, 280, 280);
+                for (let i = 0; i < n; i++) {
+                    const a0 = rot + i * arc - Math.PI / 2, a1 = a0 + arc;
+                    c.beginPath(); c.moveTo(cx0, cy0); c.arc(cx0, cy0, R, a0, a1); c.closePath();
+                    c.fillStyle = cols[i % cols.length]; c.fill();
+                    c.strokeStyle = '#ffd47988'; c.lineWidth = 2; c.stroke();
+                    c.save(); c.translate(cx0, cy0); c.rotate(a0 + arc / 2);
+                    c.fillStyle = textCols[i % textCols.length];
+                    c.font = "700 11.5px 'Baloo Da 2',sans-serif";
+                    c.textAlign = 'right'; c.textBaseline = 'middle';
+                    c.fillText(prizes[i], R - 10, 0, R - 48);
+                    c.restore();
+                }
+                c.beginPath(); c.arc(cx0, cy0, 26, 0, 7);
+                c.fillStyle = '#1b0e3a'; c.fill();
+                c.strokeStyle = '#ffd479'; c.lineWidth = 3; c.stroke();
+                c.fillStyle = '#ffd479'; c.font = "700 11px 'Baloo Da 2',sans-serif";
+                c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JAN', cx0 - 6, cy0);
+                c.fillStyle = '#ff6fae'; c.fillText('\u2665', cx0 + 13, cy0 + 1);
+            }
+            function spinTick() {
+                try {
+                    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+                    if (ac.state === 'suspended') ac.resume();
+                    note(880, .035, 'triangle', .05);
+                } catch { }
+            }
+            $('spinBtn').onclick = () => {
+                if (spinning) return;
+                spinning = true; $('spinBtn').disabled = true;
+                const startA = angle, extra = (5 + Math.random() * 2) * Math.PI * 2 + Math.random() * Math.PI * 2;
+                const dur = 3600, t0 = performance.now(), arc = (Math.PI * 2) / n;
+                let lastSlice = -1;
+                (function anim(now) {
+                    const p = Math.min(1, (now - t0) / dur);
+                    const ease = 1 - Math.pow(1 - p, 3);
+                    angle = startA + extra * ease;
+                    drawWheel(angle);
+                    const curSlice = Math.floor(((((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / arc);
+                    if (curSlice !== lastSlice) { lastSlice = curSlice; if (p < .98) spinTick(); }
+                    if (p < 1) { requestAnimationFrame(anim); return; }
+                    spinning = false; $('spinBtn').disabled = false;
+                    const winIdx = curSlice % n;
+                    wonPrize = prizes[winIdx];
+                    try { const st = JSON.parse(localStorage.getItem('dec25_bou_v1') || '{}'); st.wonPrize = wonPrize; localStorage.setItem('dec25_bou_v1', JSON.stringify(st)); } catch { }
+                    $('wheelMsg').textContent = CONFIG.wheel.winPrefix + wonPrize;
+                    $('wheelMsg').classList.remove('pop'); void $('wheelMsg').offsetWidth; $('wheelMsg').classList.add('pop');
+                    $('spinBtn').textContent = CONFIG.wheel.again;
+                    $('nWheel').classList.remove('hide'); $('nWheel').classList.add('pop');
+                    boom({ particleCount: 110, spread: 90 }); buzz([45, 70, 45]);
+                })(t0);
+            };
+            drawWheel(0);
+        })();
+
         /* ===== 9. DATE INVITATION + VIBE PICKER ===== */
-        let chosenVibe = '', chosenPromise = '';
+        let chosenVibe = '', chosenPromise = '', customWish = '', kissTotal = 0;
         (() => {
             const arena = $('dateArena'), yes = $('yesBtn'), no = $('noBtn'), vibes = $('vibeGrid');
             $('dateQ').textContent = CONFIG.date.q;
@@ -3238,13 +3662,50 @@
             };
         })();
 
-        /* ===== 10. HEART COLLAGE + PROMISE + WHATSAPP REPLY + SHAKE ===== */
+        /* ===== 10. HEART COLLAGE + PROMISE + KISS/WISH + WHATSAPP + SHAKE ===== */
         (() => {
             const grid = $('colGrid'), modal = $('colModal'), list = CONFIG.memories.slice(0, 10);
+            let saved = {};
+            try { saved = JSON.parse(localStorage.getItem('dec25_bou_v1') || '{}'); } catch { }
+            const persist = patch => {
+                try {
+                    const cur = JSON.parse(localStorage.getItem('dec25_bou_v1') || '{}');
+                    Object.assign(saved, cur, patch);
+                    localStorage.setItem('dec25_bou_v1', JSON.stringify(saved));
+                } catch { }
+            };
+            if (saved.wonPrize && !wonPrize) wonPrize = saved.wonPrize;
+            if (saved.chosenVibe && !chosenVibe) chosenVibe = saved.chosenVibe;
+            if (saved.chosenPromise) chosenPromise = saved.chosenPromise;
+            if (saved.customWish) customWish = saved.customWish;
+            if (typeof saved.kissTotal === 'number') kissTotal = saved.kissTotal;
+            if (Array.isArray(saved.coupons)) {
+                [...$('coupons').children].forEach((c, idx) => { if (saved.coupons.includes(idx)) c.classList.add('f'); });
+            }
+            [...$('coupons').children].forEach((c, idx) => {
+                const orig = c.onclick;
+                c.onclick = () => {
+                    if (orig) orig();
+                    const listIdx = [...$('coupons').children].map((x, j) => x.classList.contains('f') ? j : -1).filter(j => j >= 0);
+                    persist({ coupons: listIdx });
+                };
+            });
+            [...$('vibeGrid').children].forEach(b => {
+                const orig = b.onclick;
+                b.onclick = () => { if (orig) orig(); persist({ chosenVibe }); };
+                if (chosenVibe && b.textContent === chosenVibe) b.classList.add('on');
+            });
+
             $('colTitle').textContent = CONFIG.collage.title;
             $('colSub').textContent = CONFIG.collage.sub;
             $('promTitle').textContent = CONFIG.promise.title;
             $('waBtn').textContent = CONFIG.replyBtn;
+            $('kissBtn').textContent = CONFIG.kiss.btn;
+            $('kissCount').textContent = `${kissTotal} ${CONFIG.kiss.count}`;
+            $('userWishTitle').textContent = CONFIG.kiss.wishTitle;
+            $('userWishIn').placeholder = CONFIG.kiss.wishPlaceholder;
+            $('userWishBtn').textContent = CONFIG.kiss.wishSend;
+            if (customWish) { $('userWishIn').value = customWish; $('userWishSaved').textContent = CONFIG.kiss.wishSaved + customWish; }
             grid.innerHTML = `<svg class="col-aura" viewBox="0 0 200 180" aria-hidden="true"><path d="M100 166 C94 160 16 112 16 58 C16 28 39 10 64 10 C82 10 94 20 100 32 C106 20 118 10 136 10 C161 10 184 28 184 58 C184 112 106 160 100 166 Z" fill="#ff6fae18" stroke="#ffd47966" stroke-width="2.5" stroke-dasharray="6 5"/></svg>`;
             const pts = [
                 [29, 17, -7], [71, 17, 6],
@@ -3296,10 +3757,12 @@
             CONFIG.promise.list.forEach(p => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'chip'; b.textContent = p;
+                if (chosenPromise && p === chosenPromise) { b.classList.add('on'); $('promStatus').textContent = CONFIG.promise.sealed; }
                 b.onclick = () => {
                     [...$('promGrid').children].forEach(c => c.classList.remove('on'));
                     b.classList.add('on');
                     chosenPromise = p;
+                    persist({ chosenPromise });
                     $('promStatus').textContent = CONFIG.promise.sealed;
                     buzz([35, 50, 35]);
                     boom({ particleCount: 45, spread: 70 });
@@ -3307,10 +3770,41 @@
                 $('promGrid').appendChild(b);
             });
 
+            $('kissBtn').onclick = () => {
+                kissTotal++;
+                persist({ kissTotal });
+                $('kissCount').textContent = `${kissTotal} ${CONFIG.kiss.count}`;
+                const r = $('kissBtn').getBoundingClientRect();
+                for (let k = 0; k < 5; k++) {
+                    const e = document.createElement('span');
+                    e.className = 'fx'; e.textContent = k % 2 ? '💋' : '🩷';
+                    e.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top}px;font-size:1.5rem`;
+                    document.body.appendChild(e);
+                    e.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 90}px,-110px) scale(1.4)`, opacity: 0 }], { duration: 1100, easing: 'ease-out' }).onfinish = () => e.remove();
+                }
+                buzz(28);
+            };
+            const saveWish = () => {
+                const val = $('userWishIn').value.trim(); if (!val) return;
+                customWish = val;
+                persist({ customWish });
+                $('userWishSaved').textContent = CONFIG.kiss.wishSaved + customWish;
+                $('userWishSaved').classList.remove('pop'); void $('userWishSaved').offsetWidth; $('userWishSaved').classList.add('pop');
+                const r = $('userWishBtn').getBoundingClientRect();
+                burst(r.left + r.width / 2, r.top, 16);
+                boom({ particleCount: 40, spread: 65 });
+                buzz(30);
+            };
+            $('userWishBtn').onclick = saveWish;
+            $('userWishIn').onkeydown = e => { if (e.key === 'Enter') saveWish(); };
+
             $('waBtn').onclick = () => {
                 const parts = [CONFIG.replyBase];
+                if (wonPrize) parts.push(`Lucky Wheel gift: ${wonPrize}`);
                 if (chosenVibe) parts.push(`Date vibe: ${chosenVibe}`);
                 if (chosenPromise) parts.push(`2027 Promise: ${chosenPromise}`);
+                if (kissTotal > 0) parts.push(`Kisses sent: ${kissTotal} 💋`);
+                if (customWish) parts.push(`Amar wish: ${customWish}`);
                 const msg = parts.join('\n');
                 const digits = (CONFIG.whatsapp || '').replace(/\D/g, '');
                 const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
