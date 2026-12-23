@@ -943,11 +943,18 @@
         /* ===== HELPERS ===== */
         const $ = id => document.getElementById(id);
         const screens = [...document.querySelectorAll('.s')].filter(s => s.id !== 'end');
-        let step = 0, maxStep = 0;
-        const boom = o => window.confetti && confetti({ particleCount: 90, spread: 80, origin: { y: .65 }, colors: ['#ff6fae', '#ffd479', '#b566ff', '#fff'], ...o });
+        let step = 0, maxStep = 0, musicBeat = 0;
+        const reducedFx = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const MOODS = ['lock', 'rose', 'rose', 'violet', 'violet', 'gold', 'gold', 'warm', 'warm', 'warm', 'warm', 'grand', 'grand', 'grand'];
+        const boom = o => {
+            const r = window.confetti && confetti({ particleCount: 90, spread: 80, origin: { y: .65 }, colors: ['#ff6fae', '#ffd479', '#b566ff', '#fff'], ...o });
+            if (window.onFxBoom) window.onFxBoom(o);
+            return r;
+        };
         function show(n) {
             step = n;
             if (n > maxStep) maxStep = n;
+            document.body.dataset.mood = MOODS[n] || 'rose';
             screens.forEach((s, i) => s.classList.toggle('on', i === n));
             screens[n].scrollTop = 0;
             [...$('dots').children].forEach((d, i) => {
@@ -1311,6 +1318,7 @@
         const hbdLoop = [262, 262, 294, 262, 349, 330, 0, 262, 262, 294, 262, 392, 349, 0, 262, 262, 523, 440, 349, 330, 294, 0, 466, 466, 440, 349, 392, 349, 0, 0];
         function note(f, v, type = 'triangle', dur = 1.8) {
             if (!f) return;
+            musicBeat = Math.min(1, musicBeat + .85);
             const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
             o.type = type; o.frequency.value = f;
             g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
@@ -1329,27 +1337,33 @@
             }
             beat++;
         }
+        const mColors = ['#ff6fae', '#7ee8ff', '#ffd479'];
         $('musicMode').textContent = CONFIG.musicModes[0];
         $('musicMode').onclick = () => {
             mMode = (mMode + 1) % CONFIG.musicModes.length;
             beat = 0;
             $('musicMode').textContent = CONFIG.musicModes[mMode];
+            $('music').style.setProperty('--mColor', mColors[mMode]);
         };
         $('music').onclick = () => {
             ac = ac || new (window.AudioContext || window.webkitAudioContext)();
             if (loop) {
                 clearInterval(loop); loop = null; $('music').textContent = '🔇';
+                $('music').classList.remove('playing');
                 $('musicMode').classList.add('hide');
             } else {
                 ac.resume(); tick(); loop = setInterval(tick, 420); $('music').textContent = '🎵';
+                $('music').classList.add('playing');
+                $('music').style.setProperty('--mColor', mColors[mMode]);
                 $('musicMode').classList.remove('hide');
             }
         };
 
-        /* ===== STARRY SKY (3D Parallax + Nebula + Crescent Moon) ===== */
+        /* ===== STARRY SKY (3D Parallax + Nebula + Crescent Moon + Diamond Flares) ===== */
         let px = 0, py = 0, tx = 0, ty = 0;
         const cv = $('sky'), cx = cv.getContext('2d');
         let stars = [], shoot = null;
+        const moonMotes = Array.from({ length: 12 }, (_, i) => ({ a: i * .52, r: 34 + (i % 3) * 14, s: .0004 + (i % 4) * .0002 }));
         const moonCv = document.createElement('canvas'); moonCv.width = 96; moonCv.height = 96;
         (() => {
             const m = moonCv.getContext('2d');
@@ -1362,7 +1376,7 @@
         })();
         function size() {
             cv.width = innerWidth; cv.height = innerHeight;
-            stars = Array.from({ length: 140 }, () => ({
+            stars = Array.from({ length: 145 }, () => ({
                 x: Math.random() * cv.width,
                 y: Math.random() * cv.height,
                 z: [.35, .7, 1.15][Math.random() * 3 | 0],
@@ -1371,35 +1385,69 @@
             }));
         }
         addEventListener('resize', () => { if (innerWidth !== cv.width) size() }); size();
-        let lastSky = 0;
+        let lastSky = 0, lastBeatCss = -1;
         (function draw(t) {
             const dt = lastSky ? Math.min(3, (t - lastSky) / 16.6667) : 1;
             lastSky = t || 0;
+            if (!reducedFx) {
+                musicBeat *= Math.pow(.90, dt);
+                if (musicBeat < .005) musicBeat = 0;
+                const bq = Math.round(musicBeat * 20) / 20;
+                if (bq !== lastBeatCss) { lastBeatCss = bq; document.body.style.setProperty('--beat', bq); }
+            }
             const pLerp = 1 - Math.pow(.92, dt);
             px += (tx - px) * pLerp; py += (ty - py) * pLerp;
             cx.clearRect(0, 0, cv.width, cv.height);
-            // Drifting nebula wisps
+            // Drifting nebula wisps (reacts subtly to music notes)
             const nx = cv.width * .28 + Math.sin((t || 0) / 7000) * 30 + px * 8;
             const ny = cv.height * .26 + Math.cos((t || 0) / 6000) * 20 + py * 8;
-            const neb = cx.createRadialGradient(nx, ny, 10, nx, ny, Math.min(cv.width, cv.height) * .45);
-            neb.addColorStop(0, '#ff6fae18'); neb.addColorStop(.5, '#7c3aed12'); neb.addColorStop(1, 'transparent');
+            const nebR = Math.min(cv.width, cv.height) * (.45 + musicBeat * .08);
+            const neb = cx.createRadialGradient(nx, ny, 10, nx, ny, nebR);
+            neb.addColorStop(0, musicBeat > .1 ? '#ff6fae26' : '#ff6fae18');
+            neb.addColorStop(.5, '#7c3aed14'); neb.addColorStop(1, 'transparent');
             cx.fillStyle = neb; cx.fillRect(0, 0, cv.width, cv.height);
-            // Crescent moon
-            cx.globalAlpha = .88;
-            cx.drawImage(moonCv, cv.width * .82 - 48 + px * 10, cv.height * .14 - 48 + py * 10);
-            // 3D depth parallax stars
+            // Crescent moon + diagonal moonbeam shaft + orbiting diamond dust
+            const mx = cv.width * .82 + px * 10, my = cv.height * .14 + py * 10;
+            const beam = cx.createLinearGradient(mx, my, mx - 220, my + 320);
+            beam.addColorStop(0, 'rgba(255,228,165,.09)'); beam.addColorStop(1, 'rgba(255,228,165,0)');
+            cx.fillStyle = beam; cx.beginPath();
+            cx.moveTo(mx - 12, my - 10); cx.lineTo(mx + 22, my + 12);
+            cx.lineTo(mx - 180, my + 340); cx.lineTo(mx - 280, my + 290); cx.closePath(); cx.fill();
+            cx.globalAlpha = .88 + musicBeat * .1;
+            cx.drawImage(moonCv, mx - 48, my - 48);
+            moonMotes.forEach((m, idx) => {
+                const a = m.a + (t || 0) * m.s;
+                const rx = mx + Math.cos(a) * m.r, ry = my + Math.sin(a) * m.r * .72;
+                cx.globalAlpha = .25 + .35 * Math.sin((t || 0) / 500 + idx);
+                cx.fillStyle = idx % 2 ? '#ffd479' : '#fff';
+                cx.beginPath(); cx.arc(rx, ry, 1.2, 0, 7); cx.fill();
+            });
+            // 3D depth parallax stars + 4-point diamond flares on hero stars
             stars.forEach(s => {
                 s.y -= .06 * s.z * dt; if (s.y < -4) s.y = cv.height + 4;
                 const sx = (s.x + px * 22 * s.z + cv.width) % cv.width;
                 const sy = (s.y + py * 16 * s.z + cv.height) % cv.height;
-                cx.globalAlpha = .45 + .5 * Math.sin((t || 0) / 600 + s.p);
+                const tw = .45 + .5 * Math.sin((t || 0) / 600 + s.p);
+                cx.globalAlpha = tw;
                 cx.fillStyle = s.p > 5.4 ? '#ffd479' : '#fff';
-                cx.beginPath(); cx.arc(sx, sy, s.r * (.7 + s.z * .3), 0, 7); cx.fill();
+                const sr = s.r * (.7 + s.z * .3);
+                cx.beginPath(); cx.arc(sx, sy, sr, 0, 7); cx.fill();
+                if (s.p > 5.85 && tw > .65) {
+                    const fl = (3.5 + tw * 3.5) * s.z + musicBeat * 2.5;
+                    cx.strokeStyle = s.p > 6.3 ? '#ffd479aa' : '#ff9ac488';
+                    cx.lineWidth = .9; cx.beginPath();
+                    cx.moveTo(sx - fl, sy); cx.lineTo(sx + fl, sy);
+                    cx.moveTo(sx, sy - fl); cx.lineTo(sx, sy + fl); cx.stroke();
+                }
             });
-            if (!shoot && Math.random() < .006 * dt) shoot = { x: Math.random() * cv.width, y: Math.random() * cv.height * .4, l: 1 };
+            if (!shoot && Math.random() < .0075 * dt) shoot = { x: Math.random() * cv.width * .8, y: Math.random() * cv.height * .35, l: 1 };
             if (shoot) {
-                cx.globalAlpha = shoot.l; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x - 60, shoot.y - 30); cx.stroke();
-                shoot.x += 9 * dt; shoot.y += 4.5 * dt; shoot.l -= .018 * dt; if (shoot.l <= 0) shoot = null;
+                const tailG = cx.createLinearGradient(shoot.x, shoot.y, shoot.x - 85, shoot.y - 42);
+                tailG.addColorStop(0, '#fff'); tailG.addColorStop(.35, '#ffd479cc'); tailG.addColorStop(.75, '#ff6fae66'); tailG.addColorStop(1, 'transparent');
+                cx.globalAlpha = shoot.l; cx.strokeStyle = tailG; cx.lineWidth = 2.6;
+                cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x - 85, shoot.y - 42); cx.stroke();
+                cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(shoot.x, shoot.y, 2.5, 0, 7); cx.fill();
+                shoot.x += 9.5 * dt; shoot.y += 4.7 * dt; shoot.l -= .017 * dt; if (shoot.l <= 0) shoot = null;
             }
             cx.globalAlpha = 1; requestAnimationFrame(draw);
         })(0);
@@ -1487,19 +1535,62 @@
         function fit() { W = fc.width = innerWidth; H = fc.height = innerHeight } fit(); addEventListener('resize', fit);
         const COL = ['#ff6fae', '#ffd479', '#b566ff', '#7ee8ff', '#ffffff'];
         const rnd = (a, b) => a + Math.random() * (b - a), pick = () => COL[Math.random() * COL.length | 0];
-        let sparks = [], dust = [], rockets = [], lanterns = [], ripples = [], warp = 0;
+        let sparks = [], dust = [], rockets = [], lanterns = [], ripples = [], ribbon = [], butterflies = [], starGlints = [], warp = 0;
         const bokeh = Array.from({ length: 18 }, () => ({
             x: rnd(0, innerWidth), y: rnd(0, innerHeight),
             r: rnd(14, 38), v: rnd(.14, .38), p: rnd(0, 6.3), c: pick()
         }));
+        const ambPetals = Array.from({ length: 7 }, (_, i) => ({
+            x: rnd(0, innerWidth), y: rnd(0, innerHeight),
+            vy: rnd(.28, .55), vx: rnd(-.2, .2), rot: rnd(0, 6.3), flip: rnd(0, 6.3),
+            s: rnd(5, 8), c: i % 2 ? '#ff85b3' : '#ffd479'
+        }));
         const streaks = Array.from({ length: 90 }, () => ({ a: rnd(0, 6.3), d: Math.random(), c: pick() }));
         const spark = (x, y, vx, vy, c, life = 1, grav = .03) => { if (sparks.length < 900) sparks.push({ x, y, vx, vy, c, life, grav }) };
         const ripple = (x, y) => { if (ripples.length < 24) ripples.push({ x, y, r: 4, life: 1, c: pick() }) };
+        function spawnStarGlint(x, y, n = 3) {
+            if (reducedFx) return;
+            for (let i = 0; i < n && starGlints.length < 48; i++) {
+                const a = rnd(0, 6.28), sp = rnd(.6, 2.2);
+                starGlints.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .5, r: rnd(4, 8), rot: rnd(0, 3), life: 1, c: i % 2 ? '#ffd479' : '#ff9ac4' });
+            }
+        }
+        function spawnButterfly(x, y) {
+            if (reducedFx || butterflies.length >= 7) return;
+            butterflies.push({
+                x, y, vx: rnd(-.8, .8), vy: rnd(-1.9, -.9),
+                phase: rnd(0, 6.28), s: rnd(8, 12), life: 1,
+                c1: Math.random() < .5 ? '#ff6fae' : '#b566ff', c2: '#ffd479'
+            });
+        }
+        function portalBurst(x = W / 2, y = H / 2) {
+            if (reducedFx) return;
+            ripple(x, y);
+            spawnStarGlint(x, y, 7);
+            spawnButterfly(x + rnd(-40, 40), y + rnd(-20, 20));
+        }
+        window.onFxBoom = o => {
+            const ox = (o?.origin?.x ?? .5) * W, oy = (o?.origin?.y ?? .65) * H;
+            spawnStarGlint(ox, oy, 8);
+            spawnButterfly(ox - 24, oy);
+            spawnButterfly(ox + 24, oy);
+        };
 
-        // Finger trail stardust & tap ripples
-        function trail(e) { const p = e.touches ? e.touches[0] : e; for (let i = 0; i < 3; i++)spark(p.clientX, p.clientY, rnd(-1, 1), rnd(-1, 1), pick(), .7) }
+        // Finger trail stardust + magic wand calligraphy ribbon + tap ripples
+        function trail(e) {
+            const p = e.touches ? e.touches[0] : e;
+            for (let i = 0; i < 2; i++) spark(p.clientX, p.clientY, rnd(-1, 1), rnd(-1, 1), pick(), .7);
+            if (!reducedFx) {
+                const last = ribbon[ribbon.length - 1];
+                if (!last || Math.hypot(p.clientX - last.x, p.clientY - last.y) > 5) {
+                    ribbon.push({ x: p.clientX, y: p.clientY, life: 1 });
+                    if (ribbon.length > 14) ribbon.shift();
+                    if (Math.random() < .045) spawnButterfly(p.clientX, p.clientY);
+                }
+            }
+        }
         addEventListener('touchmove', trail, { passive: true }); addEventListener('mousemove', trail);
-        addEventListener('pointerdown', e => { ripple(e.clientX, e.clientY) }, { passive: true });
+        addEventListener('pointerdown', e => { ripple(e.clientX, e.clientY); spawnStarGlint(e.clientX, e.clientY, 3); }, { passive: true });
 
         // Heart-shaped fireworks
         const hx = t => 16 * Math.sin(t) ** 3, hy = t => -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
@@ -1544,6 +1635,74 @@
                 }
                 return true;
             });
+            // Magic-wand calligraphy ribbon trail
+            if (ribbon.length > 1) {
+                for (let i = 1; i < ribbon.length; i++) {
+                    const a = ribbon[i - 1], b = ribbon[i];
+                    g.globalAlpha = Math.min(a.life, b.life) * .55 * (i / ribbon.length);
+                    g.strokeStyle = i % 2 ? '#ff85c0' : '#ffd479';
+                    g.lineWidth = (i / ribbon.length) * 3.8;
+                    g.lineCap = 'round';
+                    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+                }
+            }
+            ribbon = ribbon.filter(p => { p.life -= .055 * dt; return p.life > 0; });
+            // 4-point diamond starburst glints
+            starGlints = starGlints.filter(s => {
+                s.x += s.vx * dt; s.y += s.vy * dt; s.rot += .06 * dt; s.life -= .028 * dt;
+                if (s.life <= 0) return false;
+                g.save(); g.translate(s.x, s.y); g.rotate(s.rot);
+                g.globalAlpha = s.life * .9; g.fillStyle = s.c;
+                const r = s.r * (.6 + .4 * s.life), w = r * .24;
+                g.beginPath();
+                g.moveTo(0, -r); g.quadraticCurveTo(0, 0, r, 0);
+                g.quadraticCurveTo(0, 0, 0, r);
+                g.quadraticCurveTo(0, 0, -r, 0);
+                g.quadraticCurveTo(0, 0, 0, -r);
+                g.fill();
+                g.globalAlpha = s.life * .6; g.beginPath(); g.arc(0, 0, w, 0, 7); g.fill();
+                g.restore(); return true;
+            });
+            // Animated 3D-flapping morpho butterflies
+            butterflies = butterflies.filter(b => {
+                b.x += (b.vx + Math.sin(t / 350 + b.phase) * .7) * dt;
+                b.y += b.vy * dt; b.life -= .0065 * dt;
+                if (b.life <= 0 || b.y < -30) return false;
+                if (Math.random() < .15 * dt) spark(b.x, b.y, rnd(-.3, .3), rnd(.2, .6), b.c2, .55, .01);
+                const flap = .22 + Math.abs(Math.cos((t || 0) * .018 + b.phase)) * .78;
+                const s = b.s;
+                g.save(); g.translate(b.x, b.y); g.rotate(Math.sin(t / 600 + b.phase) * .22);
+                g.globalAlpha = Math.min(1, b.life * 1.4) * .85;
+                [-1, 1].forEach(dir => {
+                    g.save(); g.scale(dir * flap, 1);
+                    const wg = g.createRadialGradient(s * .5, -s * .3, 1, s * .5, -s * .3, s * 1.3);
+                    wg.addColorStop(0, b.c2); wg.addColorStop(1, b.c1);
+                    g.fillStyle = wg;
+                    g.beginPath();
+                    g.moveTo(0, 0);
+                    g.bezierCurveTo(s * .9, -s * 1.2, s * 1.6, -s * .1, s * .7, s * .2);
+                    g.bezierCurveTo(s * 1.2, s * .6, s * .5, s * 1.1, 0, s * .25);
+                    g.closePath(); g.fill(); g.restore();
+                });
+                g.restore(); return true;
+            });
+            // Drifting translucent silk rose petals after unlock
+            if (unlocked && !reducedFx) {
+                ambPetals.forEach(p => {
+                    p.y += p.vy * dt; p.x += (p.vx + Math.sin(t / 1200 + p.rot) * .35) * dt;
+                    p.rot += .012 * dt; p.flip += .028 * dt;
+                    if (p.y > H + 20) { p.y = -20; p.x = rnd(0, W); }
+                    if (p.x < -20) p.x = W + 15; else if (p.x > W + 20) p.x = -15;
+                    g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
+                    g.scale(1, Math.max(.2, Math.abs(Math.cos(p.flip))));
+                    g.globalAlpha = .24; g.fillStyle = p.c;
+                    g.beginPath();
+                    g.moveTo(0, -p.s);
+                    g.bezierCurveTo(p.s * .9, -p.s * .4, p.s * .7, p.s * .8, 0, p.s);
+                    g.bezierCurveTo(-p.s * .7, p.s * .8, -p.s * .9, -p.s * .4, 0, -p.s);
+                    g.fill(); g.restore();
+                });
+            }
             if (warp > 0) {
                 const R = Math.max(W, H) * .75;
                 streaks.forEach(s => {
@@ -1583,7 +1742,7 @@
                 const done = () => { timers.forEach(clearTimeout); cine.remove(); release(); warp = 1; baseShow(1) };
                 timers.push(setTimeout(done, 6200)); cine.onclick = done; return;
             }
-            warp = 1; baseShow(n);
+            warp = 1; portalBurst(); baseShow(n);
         };
 
         // Heart fireworks after the candles
@@ -2967,6 +3126,79 @@
             animation: none
         }
 
+        /* ===== NOVEL MOOD AURORA, SOUNDWAVE HALO, SHEEN & PRISM EDGES ===== */
+        body[data-mood="lock"] { --skyHue: 14deg }
+        body[data-mood="rose"] { --skyHue: -8deg }
+        body[data-mood="violet"] { --skyHue: 22deg }
+        body[data-mood="gold"] { --skyHue: -22deg }
+        body[data-mood="warm"] { --skyHue: -14deg }
+        body[data-mood="grand"] { --skyHue: 0deg }
+
+        body:before {
+            filter: blur(50px) hue-rotate(var(--skyHue, 0deg));
+            opacity: calc(.52 + var(--beat, 0) * .26);
+            transition: filter 1.2s ease
+        }
+
+        #music.playing::after {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid var(--mColor, #ff6fae);
+            pointer-events: none;
+            animation: wavePulse 1.25s ease-out infinite
+        }
+
+        @keyframes wavePulse {
+            0% { transform: scale(.92); opacity: .85 }
+            100% { transform: scale(1.55); opacity: 0 }
+        }
+
+        button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn) {
+            position: relative;
+            overflow: hidden
+        }
+
+        button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn)::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -70%;
+            width: 45%;
+            height: 200%;
+            background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .36), transparent);
+            transform: skewX(-22deg);
+            pointer-events: none;
+            animation: btnSheen 4.8s ease-in-out infinite
+        }
+
+        @keyframes btnSheen {
+            0%, 62% { left: -75% }
+            100% { left: 135% }
+        }
+
+        .s.on > .in {
+            animation: prismEnter .65s cubic-bezier(.22, 1, .36, 1)
+        }
+
+        @keyframes prismEnter {
+            0% { opacity: 0; transform: translateY(14px) scale(.97) }
+            100% { opacity: 1; transform: none }
+        }
+
+        .con-box,
+        .bq-wrap,
+        .promise-box,
+        .vibe-box {
+            animation: auraRim 5.5s ease-in-out infinite alternate
+        }
+
+        @keyframes auraRim {
+            0% { border-color: #ffd47944; box-shadow: 0 10px 30px #07031288 }
+            100% { border-color: #ff6fae88; box-shadow: 0 12px 34px #ff6fae26, 0 0 18px #ffd47922 inset }
+        }
+
         @media (prefers-reduced-motion: reduce) {
 
             *,
@@ -3337,7 +3569,8 @@
                     role: 'button',
                     'aria-label': f.label
                 });
-                g.appendChild(mk('circle', { class: 'bq-halo', cx: '0', cy: '0', r: '22', fill: '#ffd4791c', stroke: '#ffd47999', 'stroke-width': '1.6' }));
+                g.appendChild(mk('circle', { class: 'bq-halo', cx: '0', cy: '0', r: '24', fill: '#ffd4791c', stroke: '#ffd47999', 'stroke-width': '1.6' }));
+                g.appendChild(mk('circle', { cx: '0', cy: '0', r: '25', fill: 'transparent' }));
                 g.appendChild(drawHead(f.type, i));
                 const bloom = () => {
                     const firstTime = !g.classList.contains('bloomed');
@@ -3834,7 +4067,7 @@
                 if (document.hidden || document.body.classList.contains('wait') || Math.random() > .45) return;
                 const s = document.createElement('span');
                 s.className = 'wish-star'; s.textContent = '💫';
-                const top = rnd(70, innerHeight * .45);
+                const top = rnd(56, Math.min(96, innerHeight * .16));
                 s.style.cssText = `left:-40px;top:${top}px`;
                 document.body.appendChild(s);
                 const anim = s.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${innerWidth + 80}px)` }], { duration: 9500, easing: 'linear' });
