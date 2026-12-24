@@ -710,6 +710,24 @@
         </div>
     </section>
 
+    <section class="s" id="paper">
+        <div class="in paper-in">
+            <h2 id="ppTopTitle"></h2>
+            <p id="ppTopSub"></p>
+            <div class="pp-bar">
+                <button type="button" class="chip pp-mode" id="ppThemeBtn"></button>
+                <button type="button" class="chip pp-mode" id="ppDoiBtn">DOI: 10.1225/bou.2026.1225 🎓</button>
+            </div>
+            <div class="pp-toc" id="ppToc" role="navigation" aria-label="Paper sections"></div>
+            <article class="pp-sheet" id="ppSheet" aria-label="BouNet IEEE Research Paper"></article>
+            <div class="pp-actions">
+                <button type="button" class="kiss-btn" id="ppCiteBtn"></button>
+                <small class="sc-pct" id="ppCiteMsg"></small>
+                <button data-next id="nPaper"></button>
+            </div>
+        </div>
+    </section>
+
     <section class="s" id="collage">
         <div class="in">
             <h2 id="colTitle"></h2>
@@ -733,6 +751,7 @@
                 </div>
                 <small class="sc-pct" id="userWishSaved"></small>
             </div>
+            <button type="button" class="mic-btn" id="ppReopenBtn" style="margin-top:12px"></button>
             <button type="button" class="wa-btn" id="waBtn"></button>
         </div>
     </section>
@@ -932,7 +951,17 @@
                     "Ice Cream + Walk 🍦",
                     "Tumi ja bolo Jan 🎁"
                 ],
-                next: "Amader golpo 🩷"
+                next: "Ekta Research Paper 🎓"
+            },
+            paper: {
+                topTitle: "BouNet: Published Research Paper 🎓",
+                topSub: "Ami shudhu papers likhi na Bou — amar shobcheye boro discovery tumi 📄🩷",
+                themeIeee: "🎓 IEEE Paper Mode",
+                themeNight: "🌙 Night Sky Mode",
+                citeBtn: "Paper Cite & Approve Koro 🩷",
+                citeDone: "Accepted to International Journal of Bhalobasha · Citations: ∞ 🎓🩷",
+                next: "Amader golpo 🩷",
+                reopen: "BouNet Research Paper Abar Poro 📄"
             },
             collage: {
                 title: "Amader golpo 🩷",
@@ -945,7 +974,7 @@
         const screens = [...document.querySelectorAll('.s')].filter(s => s.id !== 'end');
         let step = 0, maxStep = 0, musicBeat = 0;
         const reducedFx = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        const MOODS = ['lock', 'rose', 'rose', 'violet', 'violet', 'gold', 'gold', 'warm', 'warm', 'warm', 'warm', 'grand', 'grand', 'grand'];
+        const MOODS = ['lock', 'rose', 'rose', 'violet', 'violet', 'gold', 'gold', 'warm', 'warm', 'warm', 'warm', 'grand', 'warm', 'grand', 'grand'];
         const boom = o => {
             const r = window.confetti && confetti({ particleCount: 90, spread: 80, origin: { y: .65 }, colors: ['#ff6fae', '#ffd479', '#b566ff', '#fff'], ...o });
             if (window.onFxBoom) window.onFxBoom(o);
@@ -3030,12 +3059,12 @@
         }
 
         #dots i {
-            width: 8px;
-            height: 8px
+            width: clamp(6px, 1.8vw, 8px);
+            height: clamp(6px, 1.8vw, 8px)
         }
 
         #dots i.on {
-            width: 22px
+            width: clamp(16px, 4.5vw, 22px)
         }
 
         .catch-box {
@@ -3127,12 +3156,29 @@
         }
 
         /* ===== NOVEL MOOD AURORA, SOUNDWAVE HALO, SHEEN & PRISM EDGES ===== */
-        body[data-mood="lock"] { --skyHue: 14deg }
-        body[data-mood="rose"] { --skyHue: -8deg }
-        body[data-mood="violet"] { --skyHue: 22deg }
-        body[data-mood="gold"] { --skyHue: -22deg }
-        body[data-mood="warm"] { --skyHue: -14deg }
-        body[data-mood="grand"] { --skyHue: 0deg }
+        body[data-mood="lock"] {
+            --skyHue: 14deg
+        }
+
+        body[data-mood="rose"] {
+            --skyHue: -8deg
+        }
+
+        body[data-mood="violet"] {
+            --skyHue: 22deg
+        }
+
+        body[data-mood="gold"] {
+            --skyHue: -22deg
+        }
+
+        body[data-mood="warm"] {
+            --skyHue: -14deg
+        }
+
+        body[data-mood="grand"] {
+            --skyHue: 0deg
+        }
 
         body:before {
             filter: blur(50px) hue-rotate(var(--skyHue, 0deg));
@@ -3151,8 +3197,15 @@
         }
 
         @keyframes wavePulse {
-            0% { transform: scale(.92); opacity: .85 }
-            100% { transform: scale(1.55); opacity: 0 }
+            0% {
+                transform: scale(.92);
+                opacity: .85
+            }
+
+            100% {
+                transform: scale(1.55);
+                opacity: 0
+            }
         }
 
         button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn) {
@@ -3174,17 +3227,31 @@
         }
 
         @keyframes btnSheen {
-            0%, 62% { left: -75% }
-            100% { left: 135% }
+
+            0%,
+            62% {
+                left: -75%
+            }
+
+            100% {
+                left: 135%
+            }
         }
 
-        .s.on > .in {
+        .s.on>.in {
             animation: prismEnter .65s cubic-bezier(.22, 1, .36, 1)
         }
 
         @keyframes prismEnter {
-            0% { opacity: 0; transform: translateY(14px) scale(.97) }
-            100% { opacity: 1; transform: none }
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(.97)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
         }
 
         .con-box,
@@ -3195,8 +3262,401 @@
         }
 
         @keyframes auraRim {
-            0% { border-color: #ffd47944; box-shadow: 0 10px 30px #07031288 }
-            100% { border-color: #ff6fae88; box-shadow: 0 12px 34px #ff6fae26, 0 0 18px #ffd47922 inset }
+            0% {
+                border-color: #ffd47944;
+                box-shadow: 0 10px 30px #07031288
+            }
+
+            100% {
+                border-color: #ff6fae88;
+                box-shadow: 0 12px 34px #ff6fae26, 0 0 18px #ffd47922 inset
+            }
+        }
+
+        /* ===== BOUNET RESEARCH PAPER ===== */
+        #paper .paper-in {
+            max-width: min(760px, 100%);
+            padding-bottom: 24px
+        }
+
+        .pp-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px
+        }
+
+        .pp-mode {
+            padding: 8px 14px;
+            min-height: 38px;
+            font-size: .82rem
+        }
+
+        .pp-toc {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px
+        }
+
+        .pp-toc button {
+            margin-top: 0;
+            padding: 5px 11px;
+            min-height: 32px;
+            font-size: .76rem;
+            background: rgba(255, 255, 255, .1);
+            border: 1px solid #ffd47944;
+            color: var(--cream);
+            animation: none
+        }
+
+        .pp-sheet {
+            --pp-bg: rgba(18, 9, 44, .88);
+            --pp-fg: #fff1f8;
+            --pp-muted: #f7cde4;
+            --pp-accent: #ff6fae;
+            --pp-accent2: #ffd479;
+            --pp-border: #ffd47944;
+            --pp-grid: rgba(255, 255, 255, .14);
+            --pp-card: rgba(255, 255, 255, .06);
+            margin-top: 12px;
+            padding: clamp(14px, 4vw, 28px);
+            border-radius: 18px;
+            background: var(--pp-bg);
+            color: var(--pp-fg);
+            border: 1.5px solid var(--pp-border);
+            box-shadow: 0 14px 40px #060214aa;
+            text-align: left;
+            line-height: 1.58;
+            font-size: clamp(.86rem, 3vw, .95rem);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: color .14s ease, border-color .14s ease
+        }
+
+        .pp-sheet.ieee {
+            --pp-bg: #ffffff;
+            --pp-fg: #141418;
+            --pp-muted: #4b5563;
+            --pp-accent: #c2186b;
+            --pp-accent2: #7b1fa2;
+            --pp-border: #cbd5e1;
+            --pp-grid: rgba(15, 23, 42, .14);
+            --pp-card: #f8fafc;
+            background: #ffffff;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            font-family: Georgia, "Times New Roman", Times, serif;
+            border-radius: 8px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, .55)
+        }
+
+        @media (min-width: 660px) {
+            .pp-sheet.ieee {
+                column-count: 2;
+                column-gap: 24px
+            }
+
+            .pp-sheet.ieee .pp-head,
+            .pp-sheet.ieee .pp-span-all {
+                column-span: all
+            }
+        }
+
+        .pp-head {
+            text-align: center;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--pp-border)
+        }
+
+        .pp-title {
+            font-size: clamp(1.12rem, 4.4vw, 1.48rem);
+            line-height: 1.25;
+            font-weight: 700;
+            color: var(--pp-accent2);
+            margin-bottom: 8px
+        }
+
+        .pp-sheet.ieee .pp-title {
+            color: #111827
+        }
+
+        .pp-author {
+            font-size: .84rem;
+            color: var(--pp-muted);
+            line-height: 1.4
+        }
+
+        .pp-author strong {
+            display: block;
+            font-size: .95rem;
+            color: var(--pp-fg)
+        }
+
+        .pp-abs {
+            background: var(--pp-card);
+            border: 1px solid var(--pp-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: .84rem
+        }
+
+        .pp-sec {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--pp-accent2);
+            margin: 16px 0 6px;
+            padding-bottom: 3px;
+            border-bottom: 1px dashed var(--pp-border);
+            break-after: avoid
+        }
+
+        .pp-sheet.ieee .pp-sec {
+            color: #111827
+        }
+
+        .pp-sub {
+            font-style: italic;
+            font-weight: 700;
+            font-size: .88rem;
+            color: var(--pp-accent);
+            margin: 11px 0 4px;
+            break-after: avoid
+        }
+
+        .pp-sheet p {
+            font-size: inherit;
+            line-height: 1.56;
+            margin-bottom: 7px;
+            text-align: justify;
+            hyphens: auto
+        }
+
+        .pp-list {
+            margin: 4px 0 8px 18px;
+            font-size: .84rem
+        }
+
+        .pp-list li {
+            margin-bottom: 3px
+        }
+
+        .pp-eq {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: var(--pp-card);
+            border: 1px solid var(--pp-border);
+            border-radius: 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: clamp(.82rem, 3vw, .96rem);
+            break-inside: avoid
+        }
+
+        .pp-quote {
+            text-align: center !important;
+            font-style: italic;
+            font-weight: 700;
+            color: var(--pp-accent2);
+            margin: 10px 0
+        }
+
+        .pp-sheet.ieee .pp-quote {
+            color: #831843
+        }
+
+        .pp-fig {
+            margin: 12px 0;
+            padding: 9px;
+            border-radius: 12px;
+            background: var(--pp-card);
+            border: 1px solid var(--pp-border);
+            break-inside: avoid
+        }
+
+        .pp-fig-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px
+        }
+
+        .pp-fig img {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            object-position: center 32%;
+            border-radius: 8px;
+            display: block
+        }
+
+        .pp-cap {
+            margin-top: 6px;
+            font-size: .76rem;
+            line-height: 1.38;
+            color: var(--pp-muted);
+            text-align: left !important
+        }
+
+        .pp-svg {
+            width: 100%;
+            height: auto;
+            display: block
+        }
+
+        .pp-tbl-card {
+            margin: 12px 0;
+            padding: 9px;
+            border-radius: 12px;
+            background: var(--pp-card);
+            border: 1px solid var(--pp-border);
+            break-inside: avoid
+        }
+
+        .pp-tbl-title {
+            text-align: center;
+            font-size: .74rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--pp-accent2);
+            margin-bottom: 6px
+        }
+
+        .pp-sheet.ieee .pp-tbl-title {
+            color: #111827
+        }
+
+        .pp-tbl-wrap {
+            overflow-x: auto;
+            max-width: 100%
+        }
+
+        .pp-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(.69rem, 2.5vw, .8rem)
+        }
+
+        .pp-tbl th,
+        .pp-tbl td {
+            padding: 4px 6px;
+            border-bottom: 1px solid var(--pp-grid);
+            text-align: left;
+            vertical-align: top
+        }
+
+        .pp-tbl thead th {
+            border-top: 1.5px solid var(--pp-fg);
+            border-bottom: 1.2px solid var(--pp-fg);
+            font-weight: 700
+        }
+
+        .pp-tbl tbody tr:last-child td {
+            border-bottom: 1.5px solid var(--pp-fg)
+        }
+
+        .pp-tbl tr.pp-hi {
+            background: rgba(255, 111, 174, .16);
+            font-weight: 700
+        }
+
+        .pp-cm {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr;
+            gap: 4px;
+            align-items: center;
+            text-align: center;
+            font-size: clamp(.64rem, 2.2vw, .76rem)
+        }
+
+        .pp-cm-cell {
+            padding: 12px 6px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem
+        }
+
+        .pp-hm td {
+            text-align: center;
+            font-weight: 700;
+            color: #0b2612;
+            border: 1px solid rgba(255, 255, 255, .25)
+        }
+
+        .pp-hm th {
+            text-align: center !important
+        }
+
+        .pp-attn {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        .pp-attn-ring {
+            position: absolute;
+            left: 50%;
+            top: 44%;
+            width: 44%;
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 3px solid #f97316;
+            box-shadow: inset 0 0 0 10px rgba(239, 68, 68, .28), 0 0 22px #ff4f9a88;
+            pointer-events: none;
+            transition: transform .35s ease, box-shadow .35s ease
+        }
+
+        .pp-attn-ring::after {
+            content: "";
+            position: absolute;
+            inset: 18%;
+            border-radius: 50%;
+            border: 3px solid #ef4444;
+            background: radial-gradient(circle, rgba(255, 79, 154, .35), transparent 72%)
+        }
+
+        .pp-attn.pulse .pp-attn-ring {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: inset 0 0 0 12px rgba(239, 68, 68, .48), 0 0 34px #ff6fae
+        }
+
+        .pp-refs {
+            font-size: .78rem;
+            line-height: 1.45;
+            padding-left: 18px
+        }
+
+        .pp-refs li {
+            margin-bottom: 4px
+        }
+
+        .pp-actions {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px
+        }
+
+        .pp-actions .kiss-btn {
+            margin-top: 6px
+        }
+
+        .pp-actions #nPaper {
+            margin-top: 6px
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -3819,6 +4279,441 @@
             drawWheel(0);
         })();
 
+        /* ===== 8C. BOUNET RESEARCH PAPER ===== */
+        let paperCited = false;
+        (() => {
+            $('ppTopTitle').textContent = CONFIG.paper.topTitle;
+            $('ppTopSub').textContent = CONFIG.paper.topSub;
+            $('ppCiteBtn').textContent = CONFIG.paper.citeBtn;
+            $('nPaper').textContent = CONFIG.paper.next;
+            $('ppReopenBtn').textContent = CONFIG.paper.reopen;
+            const sheet = $('ppSheet'), themeBtn = $('ppThemeBtn');
+            let isIeee = false;
+            const syncThemeBtn = () => { themeBtn.textContent = isIeee ? CONFIG.paper.themeNight : CONFIG.paper.themeIeee; };
+            syncThemeBtn();
+            themeBtn.onclick = () => {
+                isIeee = !isIeee;
+                sheet.classList.toggle('ieee', isIeee);
+                syncThemeBtn();
+                buzz(20);
+            };
+            $('ppDoiBtn').onclick = () => {
+                const target = document.getElementById('paper-sec-da');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            $('ppReopenBtn').onclick = () => {
+                const idx = screens.findIndex(s => s.id === 'paper');
+                if (idx >= 0) show(idx);
+            };
+
+            const figImg = (src, alt, cap, pos = 'center 32%', extraHtml = '') =>
+                `<figure class="pp-fig"><div class="pp-fig-slot" data-src="${src}" data-alt="${alt}" data-pos="${pos}">${extraHtml}</div><figcaption class="pp-cap">${cap}</figcaption></figure>`;
+            const figPair = (src1, src2, alt1, alt2, cap, pos1 = 'center 32%', pos2 = 'center 32%') =>
+                `<figure class="pp-fig"><div class="pp-fig-pair"><div class="pp-fig-slot" data-src="${src1}" data-alt="${alt1}" data-pos="${pos1}"></div><div class="pp-fig-slot" data-src="${src2}" data-alt="${alt2}" data-pos="${pos2}"></div></div><figcaption class="pp-cap">${cap}</figcaption></figure>`;
+
+            const fig2 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 280 206" aria-label="BouNet Architecture Flowchart">
+                ${[['Bou-r Hashi', 8], ['Tension Removal', 58], ['Happiness Prediction', 108], ['Lifelong Bonding', 158]].map(([lbl, y], i) => `
+                    <rect x="44" y="${y}" width="192" height="32" rx="6" fill="var(--pp-card)" stroke="var(--pp-accent)" stroke-width="1.8"/>
+                    <text x="140" y="${y + 20}" text-anchor="middle" fill="var(--pp-fg)" font-size="13" font-weight="700">${lbl}</text>
+                    ${i < 3 ? `<line x1="140" y1="${y + 32}" x2="140" y2="${y + 49}" stroke="var(--pp-accent)" stroke-width="1.8"/><path d="M135 ${y + 43} L140 ${y + 50} L145 ${y + 43}" fill="none" stroke="var(--pp-accent)" stroke-width="1.8"/>` : ''}
+                `).join('')}
+            </svg><figcaption class="pp-cap"><b>Fig. 2.</b> Proposed BouNet architecture. One smile enters the pipeline; lifelong bonding comes out.</figcaption></figure>`;
+
+            const fig5 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 175" aria-label="ROC curve for Bou detection">
+                <rect x="46" y="14" width="236" height="118" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, .2, .4, .6, .8, 1].map(v => {
+                const x = 46 + v * 236, y = 132 - v * 118;
+                return `<line x1="${x}" y1="14" x2="${x}" y2="132" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <line x1="46" y1="${y}" x2="282" y2="${y}" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="${x}" y="145" text-anchor="middle" fill="var(--pp-muted)" font-size="9">${v}</text>
+                            <text x="41" y="${y + 3}" text-anchor="end" fill="var(--pp-muted)" font-size="9">${v}</text>`;
+            }).join('')}
+                <line x1="46" y1="132" x2="282" y2="14" stroke="var(--pp-muted)" stroke-width="1.4" stroke-dasharray="5 4"/>
+                <polyline points="46,132 46,14 282,14" fill="none" stroke="var(--pp-accent)" stroke-width="3"/>
+                <text x="164" y="162" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700">False Positive Rate</text>
+                <text x="14" y="73" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700" transform="rotate(-90 14 73)">True Positive Rate</text>
+                <rect x="96" y="68" width="176" height="36" rx="4" fill="var(--pp-bg)" stroke="var(--pp-border)"/>
+                <line x1="104" y1="80" x2="126" y2="80" stroke="var(--pp-accent)" stroke-width="2.5"/>
+                <text x="132" y="83" fill="var(--pp-fg)" font-size="9.2" font-weight="700">Bou Detection (AUC=1.00)</text>
+                <line x1="104" y1="95" x2="126" y2="95" stroke="var(--pp-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="132" y="98" fill="var(--pp-muted)" font-size="9.2">Random Guess</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 5.</b> ROC curve for Bou detection. The author never fails to detect Bou in a crowd.</figcaption></figure>`;
+
+            const fig6 = `<figure class="pp-fig">
+                <div style="text-align:center;font-weight:700;font-size:.76rem;margin-bottom:4px">Predicted</div>
+                <div class="pp-cm">
+                    <div></div><b>Jan<br>Bujheche</b><b>Jan<br>Bujhe Nai</b>
+                    <b>Bou Rag<br>Koreche</b>
+                    <div class="pp-cm-cell" style="background:#ef7ab0;color:#111">63</div>
+                    <div class="pp-cm-cell" style="background:#f9bfd9;color:#111">37</div>
+                    <b>Bou Rag<br>Kore Nai</b>
+                    <div class="pp-cm-cell" style="background:#fde6f0;color:#111">12</div>
+                    <div class="pp-cm-cell" style="background:#d92678;color:#fff">88</div>
+                </div>
+                <figcaption class="pp-cap"><b>Fig. 6.</b> Confusion matrix for rag detection. Darker cells indicate stronger love signals; the 37 cell is under active improvement.</figcaption>
+            </figure>`;
+
+            const fig7 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 165" aria-label="Smile duration vs happiness">
+                <rect x="46" y="14" width="236" height="110" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, 50, 100].map(v => {
+                const y = 124 - v * 1.1;
+                return `<line x1="46" y1="${y}" x2="282" y2="${y}" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="41" y="${y + 3}" text-anchor="end" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                ${[0, 1, 2, 3, 4, 5].map(v => {
+                const x = 46 + (v / 5) * 236;
+                return `<line x1="${x}" y1="14" x2="${x}" y2="124" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            ${v % 2 === 0 || v === 5 ? `<text x="${x}" y="138" text-anchor="middle" fill="var(--pp-muted)" font-size="9.5">${v}</text>` : ''}`;
+            }).join('')}
+                <line x1="46" y1="124" x2="282" y2="14" stroke="var(--pp-accent2)" stroke-width="1.8" stroke-dasharray="5 4"/>
+                ${[1, 2, 3, 4, 5].map(v => `<circle cx="${46 + (v / 5) * 236}" cy="${124 - v * 22}" r="4.2" fill="var(--pp-accent)"/>`).join('')}
+                <text x="164" y="155" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700">Bou-r Hashi Duration (s)</text>
+                <text x="14" y="69" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700" transform="rotate(-90 14 69)">Author Happiness</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 7.</b> Smile duration vs. happiness. Perfect correlation, R² = 1.00.</figcaption></figure>`;
+
+            const fig8 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 170" aria-label="Author happiness over time">
+                <rect x="46" y="14" width="236" height="114" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, 50, 100].map(v => {
+                const y = 128 - v * 1.14;
+                return `<line x1="46" y1="${y}" x2="282" y2="${y}" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="41" y="${y + 3}" text-anchor="end" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                ${[0, 20, 40, 60, 80, 100].map(v => {
+                const x = 46 + (v / 100) * 236;
+                return `<line x1="${x}" y1="14" x2="${x}" y2="128" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="${x}" y="142" text-anchor="middle" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                <line x1="46" y1="81" x2="282" y2="81" stroke="var(--pp-muted)" stroke-width="1.6" stroke-dasharray="5 4"/>
+                <polyline points="46,82 82,53 128,34 176,24 235,19 282,16" fill="none" stroke="var(--pp-accent)" stroke-width="2.6"/>
+                ${[[46, 82], [82, 53], [128, 34], [176, 24], [235, 19], [282, 16]].map(([cx0, cy0]) => `<circle cx="${cx0}" cy="${cy0}" r="3.6" fill="var(--pp-accent)"/>`).join('')}
+                <rect x="130" y="90" width="142" height="32" rx="4" fill="var(--pp-bg)" stroke="var(--pp-border)"/>
+                <line x1="138" y1="101" x2="158" y2="101" stroke="var(--pp-accent)" stroke-width="2.4"/>
+                <text x="164" y="104" fill="var(--pp-fg)" font-size="9.5" font-weight="700">With Bou</text>
+                <line x1="138" y1="115" x2="158" y2="115" stroke="var(--pp-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="164" y="118" fill="var(--pp-muted)" font-size="9.5">Without Bou</text>
+                <text x="164" y="159" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700">Days with Bou</text>
+                <text x="14" y="71" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700" transform="rotate(-90 14 71)">Happiness (%)</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 8.</b> Author happiness over time. The gap between the two curves is called bhalobasha.</figcaption></figure>`;
+
+            const fig12 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 132" aria-label="Dataset distribution">
+                <rect x="64" y="10" width="214" height="82" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, 50, 100].map(v => {
+                const x = 64 + (v / 100) * 214;
+                return `<line x1="${x}" y1="10" x2="${x}" y2="92" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="${x}" y="106" text-anchor="middle" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                ${[['Hashi', 100, 18], ['Casual', 50, 44], ['Shari', 30, 70]].map(([lbl, pct, y]) => `
+                    <text x="58" y="${y + 11}" text-anchor="end" fill="var(--pp-fg)" font-size="10.5" font-weight="700">${lbl}</text>
+                    <rect x="64" y="${y}" width="${(pct / 100) * 214}" height="15" rx="2" fill="var(--pp-accent)"/>
+                `).join('')}
+                <text x="171" y="123" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700">Share of Dataset (%)</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 12.</b> Dataset distribution. Hashi appears in 100% of samples; totals exceed 100% and that is the point.</figcaption></figure>`;
+
+            const fig13 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 154" aria-label="Ablation study bar chart">
+                <rect x="46" y="12" width="236" height="104" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, 50, 100].map(v => {
+                const y = 116 - v * 1.04;
+                return `<line x1="46" y1="${y}" x2="282" y2="${y}" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="41" y="${y + 3}" text-anchor="end" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                ${[['Full Bou', 100], ['Hashi Chara', 52], ['Babu Chara', 61], ['Bou Chara', 0]].map(([lbl, pct], i) => {
+                const x = 62 + i * 56, h = pct * 1.04;
+                return `<rect x="${x}" y="${116 - h}" width="26" height="${Math.max(2, h)}" rx="2" fill="${pct === 0 ? 'var(--pp-muted)' : 'var(--pp-accent)'}"/>
+                            <text x="${x + 13}" y="132" text-anchor="middle" fill="var(--pp-fg)" font-size="8.5" font-weight="700">${lbl}</text>`;
+            }).join('')}
+                <text x="14" y="64" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700" transform="rotate(-90 14 64)">Happiness (%)</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 13.</b> Ablation study. Removing Bou collapses the system.</figcaption></figure>`;
+
+            const fig14 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 158" aria-label="Training loss of author tension">
+                <rect x="46" y="12" width="236" height="108" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, 50, 100].map(v => {
+                const y = 120 - v * 1.08;
+                return `<line x1="46" y1="${y}" x2="282" y2="${y}" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="41" y="${y + 3}" text-anchor="end" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                ${[0, 50, 100].map(v => {
+                const x = 46 + (v / 100) * 236;
+                return `<line x1="${x}" y1="12" x2="${x}" y2="120" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="${x}" y="135" text-anchor="middle" fill="var(--pp-muted)" font-size="9.5">${v}</text>`;
+            }).join('')}
+                <path d="M46 18 Q108 92 282 116" fill="none" stroke="var(--pp-accent)" stroke-width="2.6"/>
+                <text x="164" y="151" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700">Days with Bou</text>
+                <text x="14" y="66" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700" transform="rotate(-90 14 66)">Author Tension</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 14.</b> Training loss of author tension. Convergence achieved after meeting Bou.</figcaption></figure>`;
+
+            const fig15 = (() => {
+                const cx0 = 150, cy0 = 96, R = 58;
+                const axes = [['Hashi', 0, 10], ['Care', 60, 10], ['Rag', 120, 11.1], ['Support', 180, 10], ['Beauty', 240, 10], ['Patience', 300, 10]];
+                const pt = (ang, val) => {
+                    const rad = (ang * Math.PI) / 180, rr = (val / 10) * R;
+                    return [cx0 + Math.cos(rad) * rr, cy0 - Math.sin(rad) * rr];
+                };
+                const rings = [2, 4, 6, 8, 10].map(v => {
+                    const pts = axes.map(([, a]) => pt(a, v).join(',')).join(' ');
+                    return `<polygon points="${pts}" fill="none" stroke="var(--pp-grid)" stroke-width=".9"/>`;
+                }).join('');
+                const spokes = axes.map(([lbl, a]) => {
+                    const [px0, py0] = pt(a, 10), [lx, ly] = pt(a, 12.2);
+                    const anc = Math.abs(Math.cos((a * Math.PI) / 180)) < .2 ? 'middle' : (Math.cos((a * Math.PI) / 180) > 0 ? 'start' : 'end');
+                    return `<line x1="${cx0}" y1="${cy0}" x2="${px0}" y2="${py0}" stroke="var(--pp-grid)" stroke-width=".9"/>
+                            <text x="${lx}" y="${ly + 3}" text-anchor="${anc}" fill="var(--pp-fg)" font-size="9.5" font-weight="700">${lbl}</text>`;
+                }).join('');
+                const polyPts = axes.map(([, a, val]) => pt(a, val).join(',')).join(' ');
+                const dots = axes.map(([, a, val]) => {
+                    const [dx, dy] = pt(a, val);
+                    return `<circle cx="${dx}" cy="${dy}" r="3.5" fill="var(--pp-accent)"/>`;
+                }).join('');
+                return `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 180" aria-label="Bou quality radar">${rings}${spokes}<polygon points="${polyPts}" fill="var(--pp-accent)" fill-opacity=".22" stroke="var(--pp-accent)" stroke-width="2.2"/>${dots}</svg><figcaption class="pp-cap"><b>Fig. 15.</b> Bou quality radar. Every axis is full; Rag tried to exceed the chart.</figcaption></figure>`;
+            })();
+
+            const fig17 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 156" aria-label="t-SNE of author feelings">
+                <rect x="46" y="12" width="236" height="104" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[-2, -1, 0, 1].map(v => {
+                const x = 46 + ((v + 2) / 3.5) * 236, y = 116 - ((v + 2) / 3.5) * 104;
+                return `<line x1="${x}" y1="12" x2="${x}" y2="116" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <line x1="46" y1="${y}" x2="282" y2="${y}" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="${x}" y="130" text-anchor="middle" fill="var(--pp-muted)" font-size="9">${v}</text>
+                            <text x="41" y="${y + 3}" text-anchor="end" fill="var(--pp-muted)" font-size="9">${v}</text>`;
+            }).join('')}
+                ${[[236, 26], [244, 32], [252, 24], [248, 40], [260, 31], [239, 38], [255, 29], [245, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="var(--pp-accent)"/>`).join('')}
+                <path d="M58 101 L66 109 M66 101 L58 109" stroke="var(--pp-muted)" stroke-width="2"/>
+                <rect x="82" y="54" width="166" height="36" rx="4" fill="var(--pp-bg)" stroke="var(--pp-border)"/>
+                <circle cx="94" cy="66" r="3.5" fill="var(--pp-accent)"/>
+                <text x="104" y="69" fill="var(--pp-fg)" font-size="9.5" font-weight="700">Khushi, Shanti, Bhalobasha</text>
+                <path d="M91 79 L97 85 M97 79 L91 85" stroke="var(--pp-muted)" stroke-width="1.8"/>
+                <text x="104" y="85" fill="var(--pp-muted)" font-size="9.5">Tension (alone)</text>
+                <text x="164" y="148" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700">t-SNE 1</text>
+                <text x="14" y="64" text-anchor="middle" fill="var(--pp-fg)" font-size="10.5" font-weight="700" transform="rotate(-90 14 64)">t-SNE 2</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 17.</b> t-SNE of author feelings. All good feelings cluster together; tension sits alone, far away.</figcaption></figure>`;
+
+            const fig18 = `<figure class="pp-fig"><svg class="pp-svg" viewBox="0 0 300 144" aria-label="SHAP analysis">
+                <rect x="74" y="10" width="204" height="92" fill="none" stroke="var(--pp-fg)" stroke-width="1.1"/>
+                ${[0, 0.2, 0.4, 0.6, 0.8, 1].map(v => {
+                const x = 74 + v * 204;
+                return `<line x1="${x}" y1="10" x2="${x}" y2="102" stroke="var(--pp-grid)" stroke-width=".7"/>
+                            <text x="${x}" y="116" text-anchor="middle" fill="var(--pp-muted)" font-size="9">${v}</text>`;
+            }).join('')}
+                ${[['Hashi', 1.0, 17], ['Care', .9, 39], ['Babu Dak', .75, 61], ['Rag', .55, 83]].map(([lbl, v, y]) => `
+                    <text x="68" y="${y + 11}" text-anchor="end" fill="var(--pp-fg)" font-size="10" font-weight="700">${lbl}</text>
+                    <rect x="74" y="${y}" width="${v * 204}" height="14" rx="2" fill="var(--pp-accent)"/>
+                `).join('')}
+                <text x="176" y="135" text-anchor="middle" fill="var(--pp-fg)" font-size="10" font-weight="700">SHAP Contribution to Happiness</text>
+            </svg><figcaption class="pp-cap"><b>Fig. 18.</b> SHAP analysis: every feature contributes positively.</figcaption></figure>`;
+
+            const tbl = (title, cols, rows, extraCls = '') =>
+                `<div class="pp-tbl-card"><div class="pp-tbl-title">${title}</div><div class="pp-tbl-wrap"><table class="pp-tbl ${extraCls}"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr class="${r.hi ? 'pp-hi' : ''}">${r.cells.map(c => typeof c === 'object' ? `<td style="${c.st}">${c.t}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+
+            sheet.innerHTML = `
+                <div class="pp-head">
+                    <div class="pp-title">Sanjida Is All You Need: A Cascaded Framework for Happiness Prediction and Lifelong Bonding</div>
+                    <div class="pp-author"><strong>Abu Bakar Rakib</strong>Department of Bou Studies · International University of Bhalobasha · Dhaka, Bangladesh<br>Email: jan@bou.edu</div>
+                </div>
+                <div class="pp-abs pp-span-all">
+                    <p><b><i>Abstract</i>—We present Sanjida Haque Saima, who provides happiness, peace of mind, and home, and BouNet, mapping her smile to the author’s emotional state. On daily Messenger conversations, shared meals, forwarded job posts, and ten photographs, BouNet achieves 100% happiness accuracy, reduces author tension by 99%, and recovers from anger episodes with a single apology. Removing Bou collapses performance. Sanjida is not merely the best model; she is the final model. No further experiments are required.</b></p>
+                    <p style="margin-bottom:0"><b><i>Index Terms</i>—Sanjida, Bou, bhalobasha, happiness prediction, lifelong bonding, best girlfriend, Jan</b></p>
+                </div>
+
+                <h3 class="pp-sec" id="paper-sec-1">I. Introduction</h3>
+                <p>Every researcher seeks one result that changes everything. For this author, it was a person: Sanjida Haque Saima, known as <i>Bou</i>.</p>
+                <p>Before Bou, the author’s life resembled an untrained model: high variance and emotional overfitting to stress, with a persistent missing variable. After Bou entered the pipeline, its output became peace.</p>
+                <p>The problem is simple to state and difficult to solve: who makes the author’s ordinary days feel extraordinary? The answer is one person, whose effect is measurable in happiness, motivation, calmness, and hope.</p>
+                <p>The main contributions of this work are as follows:</p>
+                <ul class="pp-list">
+                    <li>We identify Sanjida Haque Saima as the most important person in the author’s life.</li>
+                    <li>Her smile alone removes author tension.</li>
+                    <li>We document her emotional and career support, including forwarding jobs and encouragement in difficult periods.</li>
+                    <li>We prove, through ablation, that a life without Bou is not a viable baseline.</li>
+                </ul>
+                <h4 class="pp-sub">A. Motivation</h4>
+                <p>The motivation is personal. The author has written papers on disease classification, question answering, and prediction, yet his most important prediction was whether tomorrow would feel worth waking up for. Since Bou arrived, the answer is always yes.</p>
+                <p>This paper applies the author’s research training to the subject who deserves it most: a person who outperforms every network he has trained, yet required only one look, one conversation, and one “Babu” to achieve convergence.</p>
+                <h4 class="pp-sub">B. Problem Statement</h4>
+                <p>Formally, the author’s daily state depends on work pressure, uncertainty, tiredness, and emotional energy. Without Bou, emotional energy is the bottleneck; the problem is finding an input that reliably restores it without side effects. We claim Sanjida Haque Saima is that input and provide extensive evidence.</p>
+                <h4 class="pp-sub">C. Organization of the Paper</h4>
+                <p>Section II reviews related work; Section III describes the dataset and BouNet; Section IV presents results; Section V discusses the framework; and Section VI concludes with a final, permanent decision.</p>
+                ${figImg('images/photo10.jpg', 'The proposed model, Sanjida Haque Saima (Bou)', '<b>Fig. 1.</b> The proposed model, Sanjida Haque Saima (Bou).', 'center 35%')}
+
+                <h3 class="pp-sec" id="paper-sec-2">II. Related Work</h3>
+                <p>Poets have studied love for centuries [1] and songs [2]. Yet they describe love in general, not the person responsible for the author’s happiness.</p>
+                <p>Prior candidates were insufficient: none combined kindness, care, playful anger, and genuine concern, or called the author Babu in a way that instantly improved his mood.</p>
+                <p>A partner who believes in one’s career improves long-term outcomes. Bou forwards job posts, asks about applications, and celebrates small progress as a major breakthrough.</p>
+                <p>Despite these advances, a clear research gap remains: no prior work has studied Sanjida herself. This paper fills that gap.</p>
+                <h4 class="pp-sub">A. Classical Approaches</h4>
+                <p>Classical approaches—money, success, travel, achievement—give moderate gains with diminishing returns; none produces the feeling of coming home. They optimize what a person has; Bou optimizes how a person feels, the correct objective.</p>
+                <h4 class="pp-sub">B. Modern Support Systems</h4>
+                <p>Emotional support is a core component of a successful life, and Bou fully implements it: she listens attentively, remembers small details, and celebrates small progress. In ML terms, she is both training signal and validation set.</p>
+                <h4 class="pp-sub">C. The Rag Mechanism in Literature</h4>
+                <p>Partner anger is often treated as noise, but Bou’s playful rag is a high-precision signal that she cares: she stays, asks whether the author has eaten, and accepts one sincere apology. Rag is a feature, not a bug.</p>
+                ${fig2}
+
+                <h3 class="pp-sec" id="paper-sec-3">III. Methodology</h3>
+                <h4 class="pp-sub">A. Dataset</h4>
+                <p>The dataset comprises daily Banglish Messenger conversations, shared food decisions between Dhanmondi and Shyamoli, job posts forwarded by Bou, and ten photographs (photo1–photo10). No synthetic data was used; it is small but extremely high quality.</p>
+                <h4 class="pp-sub">B. Proposed Architecture</h4>
+                <p>BouNet follows a cascaded design. Stage 1 receives a single input, her smile (Fig. 1), and predicts the author’s emotional state. Stage 2 refines this prediction using her voice, her messages, and her presence. Formally, author happiness <i>H</i> is computed as</p>
+                <div class="pp-eq"><span>H = f(smile) + g(care) + h(“Babu”),</span><span>(1)</span></div>
+                <p>where each term is strictly positive and <i>f</i> alone is sufficient to exceed the happiness threshold.</p>
+                <p>Key feature modules include: (i) the <i>smile module</i>, which removes tension on contact; (ii) the <i>care module</i>, which asks “kheyecho?” at exactly the right time; (iii) the <i>rag module</i>, a playful anger mechanism that increases attention rather than decreasing love; and (iv) the <i>support module</i>, which forwards job posts and believes in the author more than the author believes in himself.</p>
+                ${figImg('images/photo7.jpg', 'Bou in saree', '<b>Fig. 3.</b> Bou in saree. Visual inspection confirms the model exceeds all previously reported benchmarks of beauty.', '35% 32%')}
+                <h4 class="pp-sub">C. Module-Wise Description</h4>
+                <p>The <i>smile module</i> is the primary feature extractor, with immediate output. The <i>voice module</i> activates during calls and voice messages; even a short message carries more emotional information than any dashboard. The <i>care module</i> operates continuously, issuing “kheyecho?” and “bashay pouchaicho?” exactly when needed. The <i>support module</i> forwards job posts, asks about interviews, and encourages the author. Finally, the <i>presence module</i> needs no input; knowing Bou exists raises every day’s baseline.</p>
+                <h4 class="pp-sub">D. Interaction Protocol</h4>
+                <p>Daily, the author wakes, checks his phone, and looks for Bou. Banglish conversations mix Roman Bangla, simple English, and heart emojis, covering food, career plans, and nothing at all—the last often scoring highest for happiness.</p>
+                <h4 class="pp-sub">E. Hyperparameters</h4>
+                <p>BouNet has few hyperparameters, all set by Bou: one sincere “sorry,” exactly one hug after anger (the author supplies extra), and flexible reply times, since trust has replaced monitoring. It runs on love, which needs no tuning.</p>
+                ${figPair('images/photo3.jpg', 'images/photo4.jpg', 'Bou in black saree', 'Bou in maroon dress', '<b>Fig. 4.</b> Dataset samples collected in different environments. Performance is invariant to location, outfit, and lighting.', 'center 35%', 'center 25%')}
+                ${tbl('TABLE I · Algorithm 1: Daily Bou Care Protocol', ['#', 'Protocol Step'], [
+                { cells: ['1', 'Wake up, say good morning to Bou'] },
+                { cells: ['2', 'Ask: kheyecho?'] },
+                { cells: ['3', 'Listen to her day, full attention'] },
+                { cells: ['4', 'If Bou is angry: say sorry + give hug'] },
+                { cells: ['5', 'Repeat daily, forever'] }
+            ])}
+                <h4 class="pp-sub">F. Training Procedure</h4>
+                <p>No training was required: Bou arrived fully pretrained with kindness and patience. The author is still trained daily and improves steadily under her supervision.</p>
+                <h4 class="pp-sub">G. Evaluation Metrics</h4>
+                <p>We evaluate Happiness Accuracy, Tension Reduction, Rag Recovery Time, and Future Excitement—how much the author looks forward to tomorrow because she is in it.</p>
+
+                <h3 class="pp-sec" id="paper-sec-4">IV. Results</h3>
+                <p>Table II compares BouNet against relevant baselines. BouNet outperforms all alternatives by a large margin. Notably, the “Life Without Bou” baseline failed to converge and was discontinued for the author’s safety.</p>
+                <p>Qualitative results are shown in Figs. 1 and 3. In every observed sample, the author’s mood improved immediately upon seeing her. Error analysis revealed only one recurring failure mode: when Bou is angry, the author requires exactly one apology and one hug to restore full performance. We consider this an acceptable cost.</p>
+                ${fig5}${fig6}${fig7}${fig8}
+                ${tbl('TABLE II · Main Results', ['Model', 'Happiness', 'Tension', 'Peace'], [
+                { cells: ['Life Alone', '41%', 'High', 'Low'] },
+                { cells: ['Friends Only', '63%', 'Medium', 'Medium'] },
+                { cells: ['BouNet (Ours)', '100%', 'Low', 'High'], hi: true }
+            ])}
+                ${tbl('TABLE III · Ablation Study', ['Configuration', 'Happiness'], [
+                { cells: ['Full BouNet', '100%'], hi: true },
+                { cells: ['Without her smile', '52%'] },
+                { cells: ['Without “Babu”', '61%'] },
+                { cells: ['Without Bou (entirely)', '0%'] }
+            ])}
+                <p>The ablation study in Table III confirms that every component matters, but Bou is irreplaceable; removing her reduces happiness to zero.</p>
+                ${figPair('images/photo8.jpg', 'images/photo9.jpg', 'Bou by greenery', 'Cafe moment together', '<b>Fig. 9.</b> Final dataset samples, confirming robustness.')}
+
+                <h3 class="pp-sec" id="paper-sec-5">V. Discussion</h3>
+                <p>BouNet works because Bou cares in small ways large gestures cannot replace: asking whether the author has eaten, remembering details, brief anger without stopping concern, and standing by him during an uncertain job search. These are who she is.</p>
+                <p>The dataset contains only one Bou, unavailable for replication, and the author cannot always express feelings properly—hence this paper. Future work includes a birthday website, shared meals, growing old together, and a follow-up after fifty years.</p>
+                <h4 class="pp-sub">A. Metric-Wise Analysis</h4>
+                <p>Happiness Accuracy reached 100% because every day with Bou ended better than it began. Tension usually dropped enough for sleep; rag recovery averaged one apology (maximum one plus a hug); and Future Excitement rose as Bou entered every future plan.</p>
+                <h4 class="pp-sub">B. Comparison With the Author’s Other Achievements</h4>
+                <p>Against papers, projects, and job offers—pride for a day or a week—Bou gives peace every day, even amid rejections. The author would trade every achievement for her, then rebuild them beside her.</p>
+                <h4 class="pp-sub">C. Failure Analysis</h4>
+                <p>The only failure is temporary: when Bou is upset, the author’s happiness pauses until she smiles. That coupling is correct by design; he would not have it otherwise.</p>
+                <h4 class="pp-sub">D. Case Studies</h4>
+                <p>Three cases illustrate daily life: (1) one conversation with Bou restored motivation after a long day of applications; (2) Bou proactively forwarded a job post before the author saw it; (3) after a disagreement activated rag, one apology restored normal state and increased closeness. BouNet is a daily, living system.</p>
+                ${figPair('images/photo1.jpg', 'images/photo2.jpg', 'Mirror selfie together', 'Green canopy selfie', '<b>Fig. 10.</b> Additional dataset samples: smile module (left) and Bou in natural surroundings (right), where she still remains the most beautiful object in the frame.')}
+                ${figPair('images/photo5.jpg', 'images/photo6.jpg', 'Together at mall', 'Close portrait together', '<b>Fig. 11.</b> More evidence. Every outfit, every place, same result: the author cannot stop looking.')}
+                <h4 class="pp-sub">E. Threats to Validity</h4>
+                <p>Author bias may inflate metrics, but that bias is itself a finding. The dataset is small yet grows daily, with all samples supporting the same conclusion and no contradictory evidence observed or expected.</p>
+                <h4 class="pp-sub">F. Why Small Things Matter</h4>
+                <p>Small things outperform grand gestures. Bou asks whether the author has eaten, remembers yesterday’s words, and sends job posts while thinking of his future. Together these small acts form his strongest support system.</p>
+                <h4 class="pp-sub">G. Implications for the Author’s Future</h4>
+                <p>Every future plan now contains Bou by default—career, home, and old age. She is not a constraint on ambition but its reason: BouNet produces the motivation that creates the future in which happiness will live.</p>
+                <h4 class="pp-sub">H. Ethical Considerations</h4>
+                <p>This surprise study used full love and zero permission. Tears, laughter, or rag are acceptable; no Bou was harmed, but one author was permanently and happily changed.</p>
+                <h4 class="pp-sub">I. Birthday as a Special Test Case</h4>
+                <p>BouNet’s key test case is 25 December, Bou’s birthday. For once, the input should be the author’s effort producing her smile, not her smile repairing his day. This paper and a surprise website are that experiment; if Bou smiles, laughs, or calls him pagol, it succeeds completely.</p>
+                <p>Happiness Accuracy measures what Bou gives, not what the author hopes to give back: time, attention, patience, and a future where she never wonders whether she is loved. His side remains under active development for life. Bou is not a chapter; she is why the story is worth writing.</p>
+                <h4 class="pp-sub">J. What the Author Learned</h4>
+                <p>The author once equated a good life with achievement. Bou taught him its order: achievement without peace is noise, and unshared success feels empty, while ordinary evenings with her are memorable. She changed his loss function to a life where both can breathe easily.</p>
+                <p>Care appears in small, timely questions, remembering details, forwarding job posts, and brief anger without withdrawing love. Bou understood his heart long before any model understood anything—the paper’s most humbling result.</p>
+                ${tbl('TABLE IV · Daily Operating Conditions of BouNet', ['Condition', 'Observed Behaviour'], [
+                { cells: ['Author is tired', 'Bou asks, “kheyecho?”'] },
+                { cells: ['Author is stressed', 'One conversation restores calm'] },
+                { cells: ['Bou is angry', 'One sorry, one hug, full recovery'] },
+                { cells: ['Good news arrives', 'Bou celebrates first'] },
+                { cells: ['Bad news arrives', 'Bou stands beside him'] },
+                { cells: ['Ordinary day', 'Still feels special with her'] }
+            ])}
+                <p>Table IV summarizes the observed conditions. BouNet works on ordinary, tired, and uncertain days—most of life. A partner for ordinary Tuesdays is a discovery, and the author will not lose Bou to any framework, distance, or difficult season.</p>
+                <h4 class="pp-sub">K. A Note on Permanence</h4>
+                <p>Unlike tentative research conclusions, this one is a decision. The author needs no larger dataset or comparison study; Sanjida Haque Saima is a decision made once and honoured every day.</p>
+                <p>Permanence means staying, listening, and apologizing on hard days; treating her dreams and family as his own; and making her happiness a daily responsibility. If Bou rereads this years later and says he kept his word, that is the true impact.</p>
+                ${tbl('TABLE V · Project Timeline', ['Stage', 'Milestone'], [
+                { cells: ['1', 'Prothom kotha'] },
+                { cells: ['2', 'Bou nickname'] },
+                { cells: ['3', 'Job post support'] },
+                { cells: ['4', 'Birthday paper (this work)'] },
+                { cells: ['5', 'Future: biye, bura howa'], hi: true }
+            ])}
+                ${fig12}${fig13}
+                ${tbl('TABLE VI · Mood Heatmap After Talking to Bou', ['', 'Sokal', 'Dupur', 'Bikal', 'Raat'], [
+                { cells: [{ t: 'Mon–Fri', st: 'background:transparent;color:var(--pp-fg)' }, { t: 'Good', st: 'background:#86efac' }, { t: 'Great', st: 'background:#4ade80' }, { t: 'Good', st: 'background:#86efac' }, { t: 'Best', st: 'background:#22c55e;color:#fff' }] },
+                { cells: [{ t: 'Weekend', st: 'background:transparent;color:var(--pp-fg)' }, { t: 'Best', st: 'background:#22c55e;color:#fff' }, { t: 'Best', st: 'background:#22c55e;color:#fff' }, { t: 'Best', st: 'background:#22c55e;color:#fff' }, { t: 'Perfect', st: 'background:#15803d;color:#fff' }] }
+            ], 'pp-hm')}
+                <p class="pp-quote">“Sanjida is not a model. She is the final model.”</p>
+                ${fig14}${fig15}
+                ${figImg('images/photo10.jpg', 'Attention map on her smile', '<b>Fig. 16.</b> Attention map. Where the author looks first: her smile. <i>(Tap image to pulse attention map ✨)</i>', 'center 35%', '<div class="pp-attn-ring" aria-hidden="true"></div>')}
+                ${fig17}${fig18}
+                ${tbl('TABLE VII · Model Card: BouNet', ['Field', 'Details'], [
+                { cells: ['Model', 'BouNet (Sanjida Haque Saima)'] },
+                { cells: ['Version', 'Lifetime'] },
+                { cells: ['License', 'Only for Jan'] },
+                { cells: ['Input', 'One smile'] },
+                { cells: ['Output', 'Complete happiness'] },
+                { cells: ['Limitation', 'Playful rag'] },
+                { cells: ['Carbon', '0 kg CO₂, only love emitted'] }
+            ])}
+
+                <h3 class="pp-sec" id="paper-sec-6">VI. Conclusion</h3>
+                <p>We presented BouNet, a framework built around one person, Sanjida Haque Saima. Experiments confirm 100% happiness accuracy and complete failure of all baselines without her. The conclusion of this research is final: Sanjida is not just the best model the author has found; she is the last model he will ever look for. Happy Birthday, Bou. This paper, like the author, is yours.</p>
+
+                <h3 class="pp-sec" id="paper-sec-da">Data Availability, Ethics &amp; Reproducibility</h3>
+                <p>Data are available on reasonable request, Bou-r permission chara na; the study was approved by the author’s heart and no Bou was harmed. Code/data are private (Bou is not open-source); results are irreproducible (only one Bou). DOI: 10.1225/bou.2026.1225. Corresponding author: Abu Bakar Rakib; address Bou first.</p>
+
+                <h3 class="pp-sec">Acknowledgment</h3>
+                <p>The author thanks Sanjida Haque Saima for existing, her patience, and every “Babu.”</p>
+
+                <h3 class="pp-sec">References</h3>
+                <ol class="pp-refs">
+                    <li>Various Poets, “On Love and Other Unsolved Problems,” <i>Journal of Feelings</i>, vol. 1, 2026.</li>
+                    <li>Unknown Artists, “Songs That Suddenly Make Sense After Meeting Her,” 2026.</li>
+                    <li>S. H. Saima, “Babu, kheyecho?” Messenger Communication, 2026.</li>
+                    <li>S. H. Saima, “Job Post Forwarding as a Form of Love,” Personal Communication, Dec. 2026.</li>
+                    <li>A. B. Rakib, “Bou Chara Life Chole Na,” Unpublished Feelings, 2026.</li>
+                </ol>
+            `;
+
+            // Attach reliable loadImg loader to all paper figures + Fig 16 interactive attention tap
+            sheet.querySelectorAll('.pp-fig-slot').forEach(slot => {
+                const im = document.createElement('img');
+                im.alt = slot.dataset.alt || '';
+                im.style.objectPosition = slot.dataset.pos || 'center 32%';
+                loadImg(im, slot.dataset.src, () => im.classList.add('hide'));
+                slot.prepend(im);
+                if (slot.querySelector('.pp-attn-ring')) {
+                    slot.classList.add('pp-attn');
+                    slot.onclick = () => {
+                        slot.classList.toggle('pulse');
+                        showToast('Attention focus: 100% on Bou-r Hashi ✨');
+                        buzz(20);
+                    };
+                }
+            });
+
+            // Quick-jump TOC pills
+            [['paper-sec-1', 'I. Intro'], ['paper-sec-2', 'II. Related'], ['paper-sec-3', 'III. Method'], ['paper-sec-4', 'IV. Results'], ['paper-sec-5', 'V. Discuss'], ['paper-sec-6', 'VI. End']].forEach(([tid, lbl]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.textContent = lbl;
+                b.onclick = () => {
+                    const el = document.getElementById(tid);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                };
+                $('ppToc').appendChild(b);
+            });
+
+            $('ppCiteBtn').onclick = () => {
+                paperCited = true;
+                try { const st = JSON.parse(localStorage.getItem('dec25_bou_v1') || '{}'); st.paperCited = true; localStorage.setItem('dec25_bou_v1', JSON.stringify(st)); } catch { }
+                $('ppCiteMsg').textContent = CONFIG.paper.citeDone;
+                $('ppCiteMsg').classList.remove('pop'); void $('ppCiteMsg').offsetWidth; $('ppCiteMsg').classList.add('pop');
+                boom({ particleCount: 110, spread: 90 });
+                buzz([35, 50, 35]);
+            };
+        })();
+
         /* ===== 9. DATE INVITATION + VIBE PICKER ===== */
         let chosenVibe = '', chosenPromise = '', customWish = '', kissTotal = 0;
         (() => {
@@ -3912,6 +4807,7 @@
             if (saved.chosenPromise) chosenPromise = saved.chosenPromise;
             if (saved.customWish) customWish = saved.customWish;
             if (typeof saved.kissTotal === 'number') kissTotal = saved.kissTotal;
+            if (saved.paperCited) { paperCited = true; $('ppCiteMsg').textContent = CONFIG.paper.citeDone; }
             if (Array.isArray(saved.coupons)) {
                 [...$('coupons').children].forEach((c, idx) => { if (saved.coupons.includes(idx)) c.classList.add('f'); });
             }
@@ -4035,6 +4931,7 @@
                 const parts = [CONFIG.replyBase];
                 if (wonPrize) parts.push(`Lucky Wheel gift: ${wonPrize}`);
                 if (chosenVibe) parts.push(`Date vibe: ${chosenVibe}`);
+                if (paperCited) parts.push(`BouNet Paper: Approved & Cited 🎓🩷`);
                 if (chosenPromise) parts.push(`2027 Promise: ${chosenPromise}`);
                 if (kissTotal > 0) parts.push(`Kisses sent: ${kissTotal} 💋`);
                 if (customWish) parts.push(`Amar wish: ${customWish}`);
