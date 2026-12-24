@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>Sanjida Haque Saima</title>
+    <title>Happy Birthday Sanjida Haque Saima 🎂🩷</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700&family=Caveat:wght@600&display=swap"
         rel="stylesheet">
     <style>
@@ -73,6 +73,12 @@
             color: #fff;
             text-shadow: 0 0 12px var(--pink), 0 0 40px var(--pink);
             animation: float 4s ease-in-out infinite
+        }
+
+        #open h1 {
+            font-size: clamp(2.15rem, 10.2vw, 3.6rem);
+            line-height: 1.12;
+            text-wrap: balance
         }
 
         h2 {
@@ -519,9 +525,10 @@
     <section class="s" id="open">
         <div class="in">
             <canvas class="heart3d" id="heart3dOpen" aria-label="Interactive 3D Crystal Heart"></canvas>
+            <div class="cert-badge bday-top">🎂 HAPPY BIRTHDAY · 25 DEC 2026 🎂</div>
             <h1 id="name"></h1>
             <h2 id="wish" style="min-height:3em;margin-top:12px"></h2>
-            <p>Je kono jaygay tap koro ✨</p><button data-next>Tomar surprise shuru koro ✨</button>
+            <p>Je kono jaygay tap koro ✨</p><button data-next>Tomar birthday surprise shuru koro 🎂✨</button>
         </div>
     </section>
 
@@ -606,24 +613,30 @@
             <p id="conSub"></p>
             <div class="con-box" id="conBox">
                 <svg class="con-svg" id="conSvg" viewBox="0 0 300 260" aria-label="Star constellation"></svg>
-                <div class="con-mono hide" id="conMono">S 💖 J</div>
+                <div class="con-mono hide" id="conMono">Saima 💖</div>
             </div>
             <p class="note" id="conMsg" aria-live="polite"></p>
             <button data-next class="hide" id="nCon"></button>
         </div>
     </section>
 
-    <section class="s">
+    <section class="s" id="bubbles">
         <div class="in">
-            <h2>Bou koto tuku chene Jan-ke?</h2>
-            <div id="quiz"></div>
+            <div id="bubStage">
+                <h2 id="bubTitle"></h2>
+                <p id="bubSub"></p>
+                <b class="pill-count" id="bubCount">0/6</b>
+                <div class="bub-arena" id="bubArena" aria-label="Tap glowing love bubbles"></div>
+                <p class="note" id="bubMsg" aria-live="polite"></p>
+            </div>
+            <div id="certSlot"></div>
         </div>
     </section>
 
     <section class="s">
         <div class="in">
-            <h2 id="cakeTitle">Make a wish 🎂</h2>
-            <p>Chokh bondho kore wish koro, tarpor candle-e tap koro 🎂</p>
+            <h2 id="cakeTitle">Happy Birthday, Bou 🎂</h2>
+            <p>Chokh bondho kore birthday wish koro, tarpor candle-e tap koro 🎂</p>
             <div class="cake">
                 <div class="candles" id="candles"></div>
                 <div class="tier t1"></div>
@@ -720,6 +733,7 @@
             </div>
             <div class="pp-toc" id="ppToc" role="navigation" aria-label="Paper sections"></div>
             <article class="pp-sheet" id="ppSheet" aria-label="BouNet IEEE Research Paper"></article>
+            <div id="ppCertSlot"></div>
             <div class="pp-actions">
                 <button type="button" class="kiss-btn" id="ppCiteBtn"></button>
                 <small class="sc-pct" id="ppCiteMsg"></small>
@@ -783,7 +797,7 @@
         /* ===== EDIT EVERYTHING HERE ===== */
         const CONFIG = {
             password: "BOU",
-            name: "Sanjida",
+            name: "Sanjida Haque Saima",
             fullName: "Sanjida Haque Saima",
             wish: "Happy Birthday Bou 🩷",
             wrong: "Na na, tumi Bou na 😏 Abar try koro",
@@ -815,8 +829,8 @@
             constell: {
                 title: "Akashe Tara Juro ✨",
                 sub: "1 theke 8 porjonto tara-gulo tap ba drag kore juro",
-                done: "Tomar nam akasheo lekha ache, Bou ✨",
-                next: "Ebar porikkha 😏"
+                done: "Tomar nam akasheo lekha ache, Saima 💖",
+                next: "Bou-er Jonno Maya Bubbles 🫧"
             },
             promise: {
                 title: "Agami Bochor-er Promise 🕰️",
@@ -849,24 +863,30 @@
                 "Tumi thakle future niye bhoy kom, excitement beshi 🌈"
             ],
             done: "Karon sesh, kintu bhalobasha na 🩷",
-            // ans = position of the right option (0 = first)
-            quiz: [
-                { q: "Jan-er mon kharap hole best oshudh ki?", o: ["Ghum 😴", "Bou-r sathe kotha 🩷", "Phone scroll 📱"], ans: 1 },
-                { q: "Jhogra hole age ke sorry bole?", o: ["Jan, always 🙇", "Bou 👑", "Keu na, dujonei hashi 😂"], ans: 0 },
-                { q: "Jan shobcheye beshi ki miss kore?", o: ["Biriyani 🍛", "Weekend 🛌", "Tomar kontho 🎧"], ans: 2 },
-                { q: "Jan-er chokhe Bou dekhte kemon?", o: ["Thik-thak 🙂", "Porir moto ✨", "Rag-i billi 🐱"], ans: 1 }
-            ],
+            loveBubbles: {
+                title: "Tomar Jonno 6 ta Maya Bubble 🫧",
+                sub: "Protita glowing bubble-e tap kore phatao ✨",
+                done: "Tumi kono porikkha na Bou — ei nao tomar official award 🏆🩷",
+                items: [
+                    { icon: "✨", text: "Tomar ekta hashi amar shara diner kosto bhuliye dey ✨" },
+                    { icon: "🍚", text: "Tumi 'kheyecho?' bolle mone hoy keu sotti amar khobor rakhe 🍚" },
+                    { icon: "💪", text: "Ami nijeke niye doubt korle tumi amar shobcheye boro sahosh 💪" },
+                    { icon: "😤", text: "Tomar choto cute rag-er picheo shudhu bhalobasha thake 😤🩷" },
+                    { icon: "🌙", text: "Raat-er shesh kotha ar shokal-er prothom chinta shudhu tumi 🌙" },
+                    { icon: "💍", text: "Tumi amar life-er confirmed winner — sara jibon pashe theko 💍" }
+                ]
+            },
             letter: "Amar Bou,\n\nAjke tomar din, kintu gift-ta ashole ami peyechi — tomake.\nAmi shobshomoy guchiye bolte pari na, tai likhe dilam.\nTomar pashe ami aro bhalo manush hote chai.\nRag, hashi, kanna — shob din-ei ami achi.\nEmon-i theko, amar hoye theko.\nShubho jonmodin, shona. 🩷\n\n— tomar Jan",
             coupons: ["Ekta Free Hug 🤗", "Ekdin Full Treat 🍔", "Rag Korle Maf Pass 😌"],
             expiry: "Expiry: kokhono na",
-            love: "I Love You, Bou 🩷 — tomar Jan",
-            cine: ["BOU", "SANJIDA"],   // words written by the stars after unlock
+            love: "Happy Birthday & I Love You, Bou 🎂🩷 — tomar Jan",
+            cine: ["BOU", "SAIMA 💖"],   // words written by the stars after unlock
             wishes: ["Sustho theko", "Sob shopno puron hok", "Hashte thako", "Sara jibon eksathe", "Amar Bou 🩷"],
             countdown: {
                 target: "2026-12-25T00:00:00+06:00",
                 title: "Aro ektu opekkha koro Bou ⏳",
                 labels: ["Din", "Ghonta", "Minute", "Second"],
-                sub: "25 December · tomar diner jonno..."
+                sub: "25 December · Tomar Happy Birthday-r jonno opekkha 🎂⏳"
             },
             hold: {
                 title: "Angul dhore rakho 🩷",
@@ -954,18 +974,20 @@
                 next: "Ekta Research Paper 🎓"
             },
             paper: {
-                topTitle: "BouNet: Published Research Paper 🎓",
-                topSub: "Ami shudhu papers likhi na Bou — amar shobcheye boro discovery tumi 📄🩷",
+                topTitle: "Happy Birthday & BouNet Paper 🎓🎂",
+                topSub: "Birthday-r ei special dine tomar jonno published amar thesis & paper certificate 🩷",
                 themeIeee: "🎓 IEEE Paper Mode",
                 themeNight: "🌙 Night Sky Mode",
-                citeBtn: "Paper Cite & Approve Koro 🩷",
-                citeDone: "Accepted to International Journal of Bhalobasha · Citations: ∞ 🎓🩷",
+                citeBtn: "Paper Cite & Happy Birthday Koro 🩷",
+                citeDone: "Happy Birthday Bou! Published in Journal of Bhalobasha · Citations: ∞ 🎓🎂🩷",
+                saveCertBtn: "Paper Certificate save koro 🎓",
+                certSaved: "Paper Certificate download hoyeche 🎓🩷",
                 next: "Amader golpo 🩷",
                 reopen: "BouNet Research Paper Abar Poro 📄"
             },
             collage: {
                 title: "Amader golpo 🩷",
-                sub: "Jekono chobite tap kore boro kore dekho ✨"
+                sub: "Happy Birthday, Sanjida Haque Saima 🎂🩷 Jekono chobite tap kore boro kore dekho ✨"
             }
         };
 
@@ -1031,7 +1053,7 @@
         function intro() {
             introTimers.forEach(clearTimeout); introTimers = [];
             $('name').textContent = CONFIG.name; $('wish').textContent = '';
-            [...CONFIG.wish].forEach((ch, i) => introTimers.push(setTimeout(() => $('wish').textContent += ch, 600 + i * 110)));
+            [...CONFIG.wish].forEach((ch, i) => introTimers.push(setTimeout(() => $('wish').textContent += ch, 250 + i * 65)));
         }
         $('open').onpointerdown = e => burst(e.clientX, e.clientY, 9);
 
@@ -1150,26 +1172,46 @@
             if (r === total) $('count').textContent += ' (aro ekbar tap koro)';
         };
 
-        /* ===== 5. QUIZ ===== */
-        let q = 0;
-        function ask() {
-            const box = $('quiz'), item = CONFIG.quiz[q];
-            if (!item) {
-                box.innerHTML = `<div class="cert pop"><span class="cert-c tl"></span><span class="cert-c tr"></span><span class="cert-c bl"></span><span class="cert-c br"></span><div class="cert-badge">25 DEC 2026</div>🏆<div class="cert-pic-wrap"><span class="cert-orbit"><i></i><i></i><i></i></span><img class="cert-pic" id="certPic" alt="${CONFIG.fullName}"></div><b>Certified Best Girlfriend</b><hr class="cert-div"><h1 style="font-size:2rem">${CONFIG.fullName}</h1><p>Certified by Jan 🩷<br>25 December · Validity: sara jibon</p></div><button id="save">Certificate save koro</button><br><button id="toCake">Cake time 🎂</button>`;
+        /* ===== 5. LOVE BUBBLES + BEST GIRLFRIEND CERTIFICATE ===== */
+        (() => {
+            const arena = $('bubArena'), msg = $('bubMsg'), cnt = $('bubCount'), stage = $('bubStage'), slot = $('certSlot');
+            const items = CONFIG.loveBubbles.items, total = items.length;
+            $('bubTitle').textContent = CONFIG.loveBubbles.title;
+            $('bubSub').textContent = CONFIG.loveBubbles.sub;
+            const spots = [[19, 28, 0], [50, 22, 1.1], [81, 29, .6], [23, 72, 1.6], [52, 76, .3], [80, 71, 1.3]];
+            let popped = 0;
+            function showCert() {
+                stage.classList.add('hide');
+                slot.innerHTML = `<h2>${CONFIG.loveBubbles.done}</h2><div class="cert pop"><span class="cert-c tl"></span><span class="cert-c tr"></span><span class="cert-c bl"></span><span class="cert-c br"></span><div class="cert-badge">HAPPY BIRTHDAY · 25 DEC 2026</div>🏆<div class="cert-pic-wrap"><span class="cert-orbit"><i></i><i></i><i></i></span><img class="cert-pic" id="certPic" alt="${CONFIG.fullName}"></div><b>Certified Best Girlfriend</b><hr class="cert-div"><h1 style="font-size:2rem">${CONFIG.fullName}</h1><p>Happy Birthday, Bou 🎂🩷 · Certified by Jan<br>25 December · Validity: sara jibon</p></div><button id="save">Certificate save koro</button><br><button id="toCake">Cake time 🎂</button>`;
                 loadImg($('certPic'), CONFIG.certPhoto, () => $('certPic').classList.add('hide'));
-                $('save').onclick = saveCert; $('toCake').onclick = () => show(step + 1); boom(); return;
+                $('save').onclick = saveCert; $('toCake').onclick = () => show(step + 1);
+                boom({ particleCount: 120, spread: 95 });
+                buzz([45, 70, 45]);
             }
-            box.innerHTML = `<p>${q + 1}/${CONFIG.quiz.length}. ${item.q}</p>` + item.o.map(o => `<button class="opt">${o}</button>`).join('') + '<p id="fb" style="margin-top:12px"></p>';
-            const opts = box.querySelectorAll('.opt');
-            opts.forEach((b, i) => b.onclick = () => {
-                opts.forEach(x => x.disabled = true);
-                const ok = i === item.ans; b.style.background = ok ? '#1f9d74' : '#b8406b';
-                $('fb').textContent = ok ? 'Ekdom thik! 😘' : 'Eki Bou! Jan-ke chino na? 😤 Thak, maf kore dilam';
-                if (ok) boom();
-                setTimeout(() => { q++; ask() }, 1600);
+            items.forEach((it, i) => {
+                const [lx, ty, del] = spots[i];
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'love-bub';
+                b.style.cssText = `left:${lx}%;top:${ty}%;animation-delay:${-del}s`;
+                b.textContent = it.icon;
+                b.setAttribute('aria-label', it.text);
+                b.onclick = e => {
+                    if (b.classList.contains('popped')) return;
+                    b.classList.add('popped');
+                    popped++;
+                    cnt.textContent = `${popped}/${total}`;
+                    const r = b.getBoundingClientRect();
+                    burst(r.left + r.width / 2, r.top + r.height / 2, 16);
+                    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); note(520 + popped * 65, .06, 'sine', .65); } catch { }
+                    buzz(24);
+                    msg.textContent = `${popped}. ${it.text}`;
+                    msg.classList.remove('pop'); void msg.offsetWidth; msg.classList.add('pop');
+                    if (popped >= total) setTimeout(showCert, 550);
+                };
+                arena.appendChild(b);
             });
-        }
-        ask();
+        })();
         function saveCert() {
             const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
             const x = c.getContext('2d');
@@ -1203,10 +1245,10 @@
                     x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.stroke();
                     x.strokeStyle = '#ff6fae88'; x.lineWidth = 3;
                     x.beginPath(); x.moveTo(270, 560); x.lineTo(810, 560); x.stroke();
-                    [['Certified Best Girlfriend', 64, 535, '#ffd479'], [CONFIG.fullName, 74, 650], ['Certified by Jan 🩷', 46, 775], ['25 December · Validity: sara jibon', 36, 855, '#ffd479cc']]
+                    [['Certified Best Girlfriend', 64, 535, '#ffd479'], [CONFIG.fullName, 74, 650], ['Happy Birthday, Bou 🎂🩷', 46, 775], ['Certified by Jan · Validity: sara jibon', 34, 855, '#ffd479cc']]
                         .forEach(([t, s, y, col]) => { x.fillStyle = col || '#fff'; x.font = `700 ${s}px 'Baloo Da 2',sans-serif`; x.fillText(t, 540, y, 900) });
                 } else {
-                    [['🏆', 150, 300], ['Certified Best Girlfriend', 70, 470, '#ffd479'], [CONFIG.fullName, 76, 620], ['Certified by Jan 🩷', 48, 770], ['25 December · Validity: sara jibon', 40, 860]]
+                    [['🏆', 150, 300], ['Certified Best Girlfriend', 70, 470, '#ffd479'], [CONFIG.fullName, 76, 620], ['Happy Birthday, Bou 🎂🩷', 48, 770], ['Certified by Jan · Validity: sara jibon', 38, 860]]
                         .forEach(([t, s, y, col]) => { x.fillStyle = col || '#fff'; x.font = `700 ${s}px 'Baloo Da 2',sans-serif`; x.fillText(t, 540, y, 900) });
                 }
             }
@@ -1633,7 +1675,20 @@
             for (let y = 0; y < H; y += 5)for (let x = 0; x < W; x += 5)if (d[(y * W + x) * 4 + 3] > 128) p.push([x, y]);
             return p.sort(() => Math.random() - .5).slice(0, 900);
         }
-        const word = t => shape(c => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${Math.min(W * .3, 150)}px 'Baloo Da 2',sans-serif`; c.fillText(t, W / 2, H / 2, W * .9) });
+        const word = t => shape(c => {
+            const hasHeart = /💖|🩷|❤️|♥/.test(t);
+            const clean = t.replace(/[💖🩷❤️♥]/g, '').trim();
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.font = `700 ${Math.min(W * .26, 130)}px 'Baloo Da 2',sans-serif`;
+            c.fillText(clean, W / 2, hasHeart ? H * .44 : H / 2, W * .88);
+            if (hasHeart) {
+                const k = Math.min(W, H) / 140;
+                c.save(); c.translate(W / 2, H * .66);
+                c.beginPath();
+                for (let a = 0; a < 6.3; a += .08) c.lineTo(hx(a) * k, hy(a) * k);
+                c.fill(); c.restore();
+            }
+        });
         const heart = () => shape(c => { const k = Math.min(W, H) / 40; c.beginPath(); for (let t = 0; t < 6.3; t += .05)c.lineTo(W / 2 + hx(t) * k, H / 2 + hy(t) * k); c.fill() });
         function morph(pts) { dust = pts.map(([tx, ty], i) => { const d = dust[i] || { x: rnd(0, W), y: rnd(0, H), c: pick() }; d.tx = tx; d.ty = ty; return d }) }
         function release() { dust.forEach(d => spark(d.x, d.y, rnd(-5, 5), rnd(-5, 5), d.c, 1.2)); dust = [] }
@@ -2294,7 +2349,6 @@
 
         #lock,
         #countdown .in,
-        #quiz,
         #date .in {
             background: linear-gradient(155deg, #25134eb8, #140a2ed4);
             backdrop-filter: blur(12px);
@@ -2675,12 +2729,60 @@
             inset: 0;
             display: grid;
             place-items: center;
-            font-size: 1.85rem;
+            padding-top: 8px;
+            font-size: clamp(1.3rem, 5vw, 1.65rem);
             font-weight: 700;
             color: var(--gold);
             text-shadow: 0 0 16px #ff6fae;
             pointer-events: none;
             animation: pop .6s
+        }
+
+        .bub-arena {
+            position: relative;
+            width: min(340px, 86vw);
+            height: min(230px, 34vh);
+            min-height: 196px;
+            margin: 12px auto 6px;
+            border-radius: 22px;
+            background: radial-gradient(circle at 50% 40%, #2d165fcc, #14092eee);
+            border: 1.5px solid #ffd47944;
+            box-shadow: 0 14px 36px #070314aa, inset 0 0 28px #ff6fae22;
+            overflow: hidden
+        }
+
+        #bubArena .love-bub {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: clamp(60px, 17vw, 72px);
+            height: clamp(60px, 17vw, 72px);
+            min-height: 0;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 1.65rem;
+            background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .62), rgba(255, 111, 174, .42) 48%, rgba(181, 102, 255, .48));
+            border: 1.5px solid rgba(255, 212, 121, .75);
+            box-shadow: 0 0 20px rgba(255, 111, 174, .5), inset -4px -6px 12px rgba(255, 212, 121, .28);
+            animation: bubBob 3.2s ease-in-out infinite alternate;
+            transition: transform .28s ease, opacity .28s ease
+        }
+
+        .love-bub::after {
+            display: none !important
+        }
+
+        .love-bub.popped {
+            transform: translate(-50%, -50%) scale(1.45);
+            opacity: 0;
+            pointer-events: none
+        }
+
+        @keyframes bubBob {
+            0% { transform: translate(-50%, calc(-50% - 5px)) scale(1) }
+            100% { transform: translate(-50%, calc(-50% + 5px)) scale(1.06) }
         }
 
         .c.blowing i {
@@ -3208,12 +3310,12 @@
             }
         }
 
-        button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn) {
+        button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn):not(.love-bub) {
             position: relative;
             overflow: hidden
         }
 
-        button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn)::after {
+        button:not(.icon):not(.mode-pill):not(.chip):not(.opt):not(.col-nav):not(.no-btn):not(.love-bub)::after {
             content: "";
             position: absolute;
             top: -50%;
@@ -3657,6 +3759,25 @@
 
         .pp-actions #nPaper {
             margin-top: 6px
+        }
+
+        .bday-top {
+            margin: 6px auto 6px;
+            letter-spacing: .06em;
+            box-shadow: 0 0 18px #ffd47944
+        }
+
+        .pp-cert {
+            margin: 18px auto 8px;
+            max-width: min(440px, 100%)
+        }
+
+        .pp-cert-title {
+            font-size: .92rem;
+            font-style: italic;
+            color: var(--gold);
+            margin: 6px auto 4px;
+            line-height: 1.35
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -4703,6 +4824,72 @@
                 };
                 $('ppToc').appendChild(b);
             });
+
+            // Official Paper Publication & Birthday Certificate
+            $('ppCertSlot').innerHTML = `
+                <div class="cert pp-cert tilt3d" id="ppCert">
+                    <span class="cert-c tl"></span><span class="cert-c tr"></span><span class="cert-c bl"></span><span class="cert-c br"></span>
+                    <div class="cert-badge">HAPPY BIRTHDAY EDITION · 25 DEC 2026</div>
+                    <div>🎓 📜 🎂</div>
+                    <div class="cert-pic-wrap"><span class="cert-orbit"><i></i><i></i><i></i></span><img class="cert-pic" id="ppCertPic" alt="${CONFIG.fullName}"></div>
+                    <b>Certificate of Eternal Publication</b>
+                    <p class="pp-cert-title">“Sanjida Is All You Need: A Cascaded Framework for Happiness Prediction and Lifelong Bonding”</p>
+                    <hr class="cert-div">
+                    <h1 style="font-size:clamp(1.35rem,5vw,1.85rem);margin:6px 0">${CONFIG.fullName}</h1>
+                    <p>Happy Birthday, Bou 🎂🩷 May every tomorrow bring endless smiles, peace &amp; love.<br><small style="opacity:.8">DOI: 10.1225/bou.2026.1225 · Published by Jan</small></p>
+                </div>
+                <button type="button" id="savePaperCert">${CONFIG.paper.saveCertBtn}</button>
+            `;
+            loadImg($('ppCertPic'), CONFIG.certPhoto, () => $('ppCertPic').classList.add('hide'));
+            function savePaperCert() {
+                const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
+                const x = c.getContext('2d');
+                function draw(pic) {
+                    const bg = x.createRadialGradient(540, 420, 60, 540, 540, 740);
+                    bg.addColorStop(0, '#36196e'); bg.addColorStop(1, '#120b2e');
+                    x.fillStyle = bg; x.fillRect(0, 0, 1080, 1080);
+                    x.strokeStyle = '#ffd479'; x.lineWidth = 12; x.strokeRect(42, 42, 996, 996);
+                    x.strokeStyle = '#ff6faeaa'; x.lineWidth = 3; x.strokeRect(66, 66, 948, 948);
+                    [[82, 82, 1, 1], [998, 82, -1, 1], [82, 998, 1, -1], [998, 998, -1, -1]].forEach(([cx0, cy0, sx0, sy0]) => {
+                        x.save(); x.translate(cx0, cy0); x.scale(sx0, sy0);
+                        x.strokeStyle = '#ffd479'; x.lineWidth = 5;
+                        x.beginPath(); x.moveTo(0, 48); x.lineTo(0, 0); x.lineTo(48, 0); x.stroke();
+                        x.fillStyle = '#ff6fae'; x.beginPath(); x.arc(14, 14, 5, 0, Math.PI * 2); x.fill();
+                        x.restore();
+                    });
+                    x.textAlign = 'center';
+                    x.fillStyle = '#ffd47933'; x.beginPath(); x.roundRect(270, 92, 540, 42, 21); x.fill();
+                    x.strokeStyle = '#ffd47988'; x.lineWidth = 2; x.stroke();
+                    x.fillStyle = '#ffd479'; x.font = "700 22px 'Baloo Da 2',sans-serif";
+                    x.fillText('HAPPY BIRTHDAY EDITION · 25 DEC 2026', 540, 120);
+                    x.fillStyle = '#fff'; x.font = "700 58px 'Baloo Da 2',sans-serif"; x.fillText('🎓 📜 🎂', 540, 198);
+                    if (pic && pic.naturalWidth) {
+                        const cx = 540, cy = 326, rad = 104;
+                        x.save(); x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.clip();
+                        const sw = pic.naturalWidth, sh = pic.naturalHeight, s = Math.min(sw, sh);
+                        const sx = (sw - s) / 2, sy = Math.max(0, Math.min(sh - s, sh * 0.40 - s / 2));
+                        x.drawImage(pic, sx, sy, s, s, cx - rad, cy - rad, rad * 2, rad * 2);
+                        x.restore();
+                        x.strokeStyle = '#ffd479'; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.stroke();
+                    }
+                    [['Certificate of Eternal Publication', 48, 490, '#ffd479'],
+                    ['“Sanjida Is All You Need: BouNet Framework”', 32, 548, '#ff9ac4'],
+                    [CONFIG.fullName, 66, 638, '#ffffff'],
+                    ['Happy Birthday, Bou! 🎂🩷', 44, 725, '#ffd479'],
+                    ['Wishing you endless smiles, peace & love always', 31, 782, '#fff6ee'],
+                    ['DOI: 10.1225/bou.2026.1225 · Certified by Jan', 26, 868, '#ffd479cc']]
+                        .forEach(([t, s, y, col]) => { x.fillStyle = col; x.font = `700 ${s}px 'Baloo Da 2',sans-serif`; x.fillText(t, 540, y, 910); });
+                }
+                const picEl = $('ppCertPic');
+                draw(picEl && picEl.complete && picEl.naturalWidth ? picEl : null);
+                let url;
+                try { url = c.toDataURL(); } catch { draw(null); url = c.toDataURL(); }
+                const a = document.createElement('a'); a.download = 'bounet-paper-certificate.png'; a.href = url; a.click();
+                showToast(CONFIG.paper.certSaved);
+                boom({ particleCount: 70, spread: 75 });
+                buzz(30);
+            }
+            $('savePaperCert').onclick = savePaperCert;
 
             $('ppCiteBtn').onclick = () => {
                 paperCited = true;
