@@ -1004,6 +1004,7 @@
         };
         function show(n) {
             step = n;
+            window.__bouStep = () => step; window.__bouShow = show;
             if (n > maxStep) maxStep = n;
             document.body.dataset.mood = MOODS[n] || 'rose';
             screens.forEach((s, i) => s.classList.toggle('on', i === n));
@@ -5357,6 +5358,33 @@
             clearTimeout(msg._t); msg._t=setTimeout(function(){msg.style.opacity='0'},2600); }
           if(navigator.vibrate) navigator.vibrate(30);
         });
+      })();
+    </script>
+
+    <!-- Back button: ager surprise-e fire jao -->
+    <style>
+      #backBtn{position:fixed;left:16px;bottom:16px;z-index:9999;border:1px solid rgba(255,255,255,.35);cursor:pointer;
+        padding:12px 18px;border-radius:999px;font-size:15px;font-weight:700;color:#fff;
+        background:rgba(30,20,50,.55);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35);
+        transition:transform .15s ease,opacity .3s ease}
+      #backBtn:active{transform:scale(.93)}
+      #backBtn.hideBack{opacity:0;pointer-events:none}
+    </style>
+    <button id="backBtn" class="hideBack" aria-label="Ager surprise-e fire jao">← Fire jao</button>
+    <script>
+      (function(){
+        var btn=document.getElementById('backBtn');
+        function sync(){
+          var step=(window.__bouStep?window.__bouStep():0);
+          btn.classList.toggle('hideBack', step<=0);
+        }
+        btn.addEventListener('click',function(){
+          if(window.__bouShow && window.__bouStep && window.__bouStep()>0){
+            window.__bouShow(window.__bouStep()-1);
+          }
+          sync();
+        });
+        setInterval(sync,300); sync();
       })();
     </script>
 </body>
