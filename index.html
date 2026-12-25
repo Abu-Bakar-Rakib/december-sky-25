@@ -5320,6 +5320,45 @@
             });
         })();
     </script>
+
+    <!-- Hug button: tap kore Bou ke hug pathao -->
+    <style>
+      #hugBtn{position:fixed;right:16px;bottom:16px;z-index:9999;border:none;cursor:pointer;
+        padding:12px 18px;border-radius:999px;font-size:15px;font-weight:700;color:#fff;
+        background:linear-gradient(135deg,#ff5e8a,#ff8fb1);box-shadow:0 8px 24px rgba(255,94,138,.45);
+        transition:transform .15s ease}
+      #hugBtn:active{transform:scale(.93)}
+      #hugMsg{position:fixed;right:16px;bottom:70px;z-index:9999;max-width:240px;text-align:right;
+        color:#fff;font-size:14px;text-shadow:0 2px 10px rgba(0,0,0,.6);opacity:0;transition:opacity .3s;pointer-events:none}
+      .hug-heart{position:fixed;z-index:9998;pointer-events:none;font-size:22px;
+        animation:hugFloat 1.6s ease-out forwards}
+      @keyframes hugFloat{to{transform:translate(var(--dx),-180px) rotate(var(--rot)) scale(1.4);opacity:0}}
+    </style>
+    <div id="hugMsg"></div>
+    <button id="hugBtn" aria-label="Bou ke hug pathao">🫂 Hug pathao · <span id="hugCount">0</span></button>
+    <script>
+      (function(){
+        var KEY='bouHugs', count=parseInt(localStorage.getItem(KEY)||'0',10)||0;
+        var btn=document.getElementById('hugBtn'), num=document.getElementById('hugCount'), msg=document.getElementById('hugMsg');
+        num.textContent=count;
+        var lines={1:'Prothom hug ta pouche gelo, Bou 🩷',5:'5 ta hug! Bou ekhon hasche 😊',10:'10 ta hug — official hug machine 🫂',
+          25:'25 ta hug, 25 December er jonno 🎂',50:'50! Eto hug e Bou gole jabe 🫠',100:'100 hug — world record, Bou edition 🏆'};
+        btn.addEventListener('click',function(e){
+          count++; localStorage.setItem(KEY,String(count)); num.textContent=count;
+          for(var i=0;i<10;i++){
+            var s=document.createElement('span'); s.className='hug-heart';
+            s.textContent=['🩷','❤️','💖','💕'][i%4];
+            s.style.left=(e.clientX-10)+'px'; s.style.top=(e.clientY-10)+'px';
+            s.style.setProperty('--dx',(Math.random()*160-80)+'px');
+            s.style.setProperty('--rot',(Math.random()*80-40)+'deg');
+            document.body.appendChild(s); setTimeout(function(el){el.remove()},1700,s);
+          }
+          if(lines[count]){ msg.textContent=lines[count]; msg.style.opacity='1';
+            clearTimeout(msg._t); msg._t=setTimeout(function(){msg.style.opacity='0'},2600); }
+          if(navigator.vibrate) navigator.vibrate(30);
+        });
+      })();
+    </script>
 </body>
 
 </html>
