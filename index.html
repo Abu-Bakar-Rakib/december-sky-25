@@ -5387,6 +5387,115 @@
         setInterval(sync,300); sync();
       })();
     </script>
+
+    <!-- Music + Confetti + Countdown + Secret egg -->
+    <style>
+      .topBtn{position:fixed;top:14px;z-index:9999;width:46px;height:46px;border-radius:50%;cursor:pointer;
+        border:1px solid rgba(255,255,255,.35);background:rgba(30,20,50,.55);backdrop-filter:blur(8px);
+        font-size:20px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s ease}
+      .topBtn:active{transform:scale(.9)}
+      #confettiBtn{left:14px} #musicBtn{right:14px}
+      #musicBtn.playing{background:linear-gradient(135deg,#ff5e8a,#ff8fb1)}
+      #cdPill{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9998;white-space:nowrap;
+        padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;
+        background:rgba(30,20,50,.55);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
+      #eggOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+        background:rgba(15,8,35,.88);backdrop-filter:blur(6px);padding:24px;text-align:center}
+      #eggOverlay.show{display:flex}
+      #eggCard{max-width:420px;color:#fff}
+      #eggCard h2{font-size:28px;margin:10px 0}
+      #eggCard p{font-size:16px;line-height:1.6;opacity:.92}
+      #eggClose{margin-top:18px;border:none;cursor:pointer;padding:12px 26px;border-radius:999px;
+        font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff5e8a,#ff8fb1)}
+    </style>
+    <button id="confettiBtn" class="topBtn" aria-label="Confetti blast">🎆</button>
+    <div id="cdPill" title="Bou er birthday countdown"></div>
+    <button id="musicBtn" class="topBtn" aria-label="Happy Birthday music on/off">🎵</button>
+    <div id="eggOverlay"><div id="eggCard">
+      <div style="font-size:54px">🥚🩷</div>
+      <h2>Secret khuje pele, Bou!</h2>
+      <p>Ei page-er prottekta surprise-er pichone ekta-i karon — tumi.
+      Happy Birthday, Sanjida. Aj, kal, sob somoy — ami achi. 🩷</p>
+      <button id="eggClose">Bondho koro</button>
+    </div></div>
+    <script>
+      (function(){
+        /* --- Confetti cannon --- */
+        function blast(){
+          if(window.confetti){
+            var colors=['#ff6fae','#ffd479','#b566ff','#ffffff','#ff5e8a'];
+            confetti({particleCount:140,spread:100,origin:{y:.7},colors:colors});
+            setTimeout(function(){confetti({particleCount:90,angle:60,spread:70,origin:{x:0,y:.8},colors:colors})},180);
+            setTimeout(function(){confetti({particleCount:90,angle:120,spread:70,origin:{x:1,y:.8},colors:colors})},360);
+          }
+          for(var i=0;i<16;i++){
+            var s=document.createElement('span'); s.className='hug-heart';
+            s.textContent=['🩷','🎉','✨','💖'][i%4];
+            s.style.left=(Math.random()*innerWidth)+'px'; s.style.top=(innerHeight-40)+'px';
+            s.style.setProperty('--dx',(Math.random()*200-100)+'px');
+            s.style.setProperty('--rot',(Math.random()*120-60)+'deg');
+            document.body.appendChild(s); setTimeout(function(el){el.remove()},1700,s);
+          }
+          if(navigator.vibrate) navigator.vibrate(40);
+        }
+        document.getElementById('confettiBtn').addEventListener('click',blast);
+
+        /* --- Next birthday countdown --- */
+        var pill=document.getElementById('cdPill');
+        function tick(){
+          var now=new Date(), y=now.getFullYear();
+          var start=new Date(y,11,25), end=new Date(y,11,26);
+          if(now>=start && now<end){ pill.textContent='🎂 Ajkei Bou er birthday!'; return; }
+          var target=now<start?start:new Date(y+1,11,25);
+          var diff=target-now, d=Math.floor(diff/864e5), hh=Math.floor(diff/36e5)%24, mm=Math.floor(diff/6e4)%60;
+          pill.textContent='🎂 Porer birthday: '+d+' din '+hh+' ghonta '+mm+' min';
+        }
+        tick(); setInterval(tick,30000);
+
+        /* --- Happy Birthday melody (WebAudio, no file) --- */
+        var btn=document.getElementById('musicBtn'), ctx=null, playing=false, timers=[];
+        var N={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+        var song=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+                  ['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+                  ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+                  ['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2]];
+        function note(freq,t,dur){
+          var o=ctx.createOscillator(), g=ctx.createGain();
+          o.type='sine'; o.frequency.value=freq;
+          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22,t+.03);
+          g.gain.exponentialRampToValueAtTime(.001,t+dur);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+.05);
+        }
+        function playSong(){
+          if(!playing) return;
+          var beat=.42, t=ctx.currentTime+.05, total=0;
+          song.forEach(function(n){ note(N[n[0]],t+total,n[1]*beat); total+=n[1]*beat; });
+          timers.push(setTimeout(playSong,(total+1.2)*1000));
+        }
+        btn.addEventListener('click',function(){
+          if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+          if(ctx.state==='suspended') ctx.resume();
+          playing=!playing;
+          btn.classList.toggle('playing',playing);
+          btn.textContent=playing?'⏸️':'🎵';
+          if(playing) playSong(); else { timers.forEach(clearTimeout); timers=[]; }
+        });
+
+        /* --- Secret egg: Bou er naam-e 5 tap --- */
+        var taps=0, overlay=document.getElementById('eggOverlay');
+        function eggTap(){
+          taps++;
+          if(taps>=5){ taps=0; overlay.classList.add('show'); blast(); }
+          setTimeout(function(){taps=0},2500);
+        }
+        var nameEl=document.getElementById('name');
+        if(nameEl) nameEl.addEventListener('click',eggTap);
+        pill.addEventListener('click',eggTap);
+        document.getElementById('eggClose').addEventListener('click',function(){
+          overlay.classList.remove('show');
+        });
+      })();
+    </script>
 </body>
 
 </html>
