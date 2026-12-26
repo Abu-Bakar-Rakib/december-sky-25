@@ -5496,6 +5496,58 @@
         });
       })();
     </script>
+
+    <!-- Polaroid maker: Bou er photo frame baniye save koro -->
+    <style>
+      #polaroidBtn{position:fixed;right:16px;bottom:72px;z-index:9999;width:46px;height:46px;border-radius:50%;cursor:pointer;
+        border:1px solid rgba(255,255,255,.35);background:rgba(30,20,50,.55);backdrop-filter:blur(8px);
+        font-size:20px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s ease}
+      #polaroidBtn:active{transform:scale(.9)}
+      #polOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+        background:rgba(15,8,35,.9);backdrop-filter:blur(6px);padding:20px;text-align:center}
+      #polOverlay.show{display:flex}
+      #polCanvas{width:min(78vw,340px);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:rotate(-2deg)}
+      .polBtn{margin:14px 6px 0;border:none;cursor:pointer;padding:12px 22px;border-radius:999px;
+        font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff5e8a,#ff8fb1)}
+      .polBtn.ghost{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4)}
+    </style>
+    <button id="polaroidBtn" aria-label="Polaroid photo banano">📸</button>
+    <div id="polOverlay"><div>
+      <canvas id="polCanvas" width="800" height="980"></canvas><br>
+      <button class="polBtn" id="polShuffle">🔀 Onno photo</button>
+      <button class="polBtn" id="polSave">⬇️ Save koro</button>
+      <button class="polBtn ghost" id="polClose">Bondho</button>
+    </div></div>
+    <script>
+      (function(){
+        var overlay=document.getElementById('polOverlay'), cv=document.getElementById('polCanvas'), ctx=cv.getContext('2d');
+        var captions=['Sanjida · 25 December 🩷','Bou er birthday 🎂','December Sky 25 ✨','Jan + Bou = 🩷','Best Girlfriend Certified 🏆'];
+        function draw(){
+          var n=1+Math.floor(Math.random()*10), img=new Image();
+          img.onload=function(){
+            ctx.fillStyle='#fffdf8'; ctx.fillRect(0,0,800,980);
+            var s=Math.max(720/img.width,720/img.height), w=img.width*s, hh=img.height*s;
+            ctx.save(); ctx.beginPath(); ctx.rect(40,40,720,720); ctx.clip();
+            ctx.drawImage(img,(800-w)/2,40+(720-hh)/2,w,hh); ctx.restore();
+            ctx.fillStyle='#3a2430'; ctx.textAlign='center';
+            ctx.font='italic 600 44px Georgia,serif';
+            ctx.fillText(captions[Math.floor(Math.random()*captions.length)],400,845);
+            ctx.font='28px Georgia,serif'; ctx.fillStyle='#a06a80';
+            ctx.fillText('december-sky-25 · abrakib.me',400,905);
+          };
+          img.src='images/photo'+n+'.jpg';
+        }
+        document.getElementById('polaroidBtn').addEventListener('click',function(){
+          overlay.classList.add('show'); draw();
+        });
+        document.getElementById('polShuffle').addEventListener('click',draw);
+        document.getElementById('polClose').addEventListener('click',function(){overlay.classList.remove('show')});
+        document.getElementById('polSave').addEventListener('click',function(){
+          var a=document.createElement('a');
+          a.download='sanjida-polaroid-25dec.png'; a.href=cv.toDataURL('image/png'); a.click();
+        });
+      })();
+    </script>
 </body>
 
 </html>
